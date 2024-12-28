@@ -1,0 +1,13 @@
+spring:
+  application:
+  name: certini-lab
+  # defining datasource
+  datasource:
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/certini
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      # defining hibernate-orm strategy
+      ddl-auto: create-drop
