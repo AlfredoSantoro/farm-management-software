@@ -42,6 +42,7 @@ public class ClientService {
 
     public void save(CreateClientDto createClientDto) {
         Client clientCreated = this.clientMapper.clientDtoToClient(createClientDto);
+        // TODO check sul fiscal code
         this.clientRepository.save(clientCreated);
     }
 
