@@ -1,14 +1,16 @@
 package com.agricolacertini.rest;
 
-import com.agricolacertini.dto.ClientDto;
+import com.agricolacertini.dto.client.CreateClientDto;
+import com.agricolacertini.dto.client.UpdateClientDto;
+import com.agricolacertini.dto.client.ViewClientDto;
 import com.agricolacertini.entity.Client;
+import com.agricolacertini.exception.DataNotFound;
 import com.agricolacertini.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/clients")
@@ -22,41 +24,45 @@ public class ClientController {
     }
 
     @GetMapping
-    public List<Client> findAllClients() {
+    public List<ViewClientDto> findAllClients() {
         return this.clientService.findAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Client> findClientById(@PathVariable("id") Long id) {
-        Optional<Client> client = this.clientService.findByIdOptional(id);
-        return client
-                .map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        final Client client;
+        try {
+            client = this.clientService.findById(id);
+        } catch (DataNotFound e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(client);
     }
 
     @PostMapping
-    public ResponseEntity<Void> createClient(@RequestBody ClientDto clientDto) {
-        this.clientService.save(clientDto);
+    public ResponseEntity<Void> createClient(@RequestBody CreateClientDto createClientDto) {
+        this.clientService.save(createClientDto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Client> updateClient(@PathVariable("id") Long id, @RequestBody ClientDto clientDto) {
-        Optional<Client> existingClient = this.clientService.findByIdOptional(id);
-        if (existingClient.isEmpty()) {
+    @PutMapping
+    public ResponseEntity<Client> updateClient(@RequestBody UpdateClientDto updateClientDto) {
+        final Client clientUpdated;
+        try {
+            clientUpdated = this.clientService.update(updateClientDto);
+        } catch (DataNotFound e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        Client clientUpdated = this.clientService.update(existingClient.get(), clientDto);
         return ResponseEntity.ok(clientUpdated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClientById(@PathVariable("id") Long id) {
-        Optional<Client> existingClient = this.clientService.findByIdOptional(id);
-        if (existingClient.isEmpty()) {
+        try {
+            this.clientService.delete(id);
+        } catch (DataNotFound e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        this.clientService.delete(existingClient.get());
         return ResponseEntity.noContent().build();
     }
 }
