@@ -8,7 +8,7 @@ import java.util.Objects;
 @Entity
 @Getter
 @Setter
-public class Client {
+public class ClientEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -22,13 +22,13 @@ public class Client {
     @Column(name = "IS_DELETED")
     private Boolean deleted = false;
 
-    public Client() {}
+    public ClientEntity() {}
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        Client client = (Client) o;
-        return Objects.equals(id, client.id);
+        ClientEntity clientEntity = (ClientEntity) o;
+        return Objects.equals(id, clientEntity.id);
     }
 
     @Override

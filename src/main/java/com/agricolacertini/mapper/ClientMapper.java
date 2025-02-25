@@ -3,7 +3,7 @@ package com.agricolacertini.mapper;
 import com.agricolacertini.dto.client.post.CreateClientDto;
 import com.agricolacertini.dto.client.put.UpdateClientDto;
 import com.agricolacertini.dto.client.get.ViewClientDto;
-import com.agricolacertini.entity.Client;
+import com.agricolacertini.entity.ClientEntity;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -11,7 +11,7 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface ClientMapper {
 
-    Client clientDtoToClient(CreateClientDto createClientDto);
-    Client updateClient(@MappingTarget Client clientToBeUpdated, UpdateClientDto createClientDto);
-    ViewClientDto clientToViewClientDto(Client client);
+    ClientEntity clientDtoToClient(CreateClientDto createClientDto);
+    ClientEntity updateClient(@MappingTarget ClientEntity clientEntityToBeUpdated, UpdateClientDto createClientDto);
+    ViewClientDto clientToViewClientDto(ClientEntity clientEntity);
 }

@@ -3,7 +3,7 @@ package com.agricolacertini.rest;
 import com.agricolacertini.dto.client.post.CreateClientDto;
 import com.agricolacertini.dto.client.put.UpdateClientDto;
 import com.agricolacertini.dto.client.get.ViewClientDto;
-import com.agricolacertini.entity.Client;
+import com.agricolacertini.entity.ClientEntity;
 import com.agricolacertini.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,12 +14,12 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/clients")
-public class ClientController {
+public class ClientRestController {
 
     private final ClientService clientService;
 
     @Autowired
-    public ClientController(ClientService clientService) {
+    public ClientRestController(ClientService clientService) {
         this.clientService = clientService;
     }
 
@@ -32,7 +32,7 @@ public class ClientController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClientById(@PathVariable("id") Long id) {
         final ResponseEntity<Void> responseEntity;
-        final Optional<Client> clientUpdated = this.clientService.findById(id);
+        final Optional<ClientEntity> clientUpdated = this.clientService.findById(id);
         if (clientUpdated.isPresent()) {
             this.clientService.delete(clientUpdated.get());
             responseEntity = ResponseEntity.status(HttpStatus.OK).build();
@@ -48,14 +48,14 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Client> findClientById(@PathVariable("id") Long id) {
-        final Optional<Client> clientOptional = this.clientService.findById(id);
+    public ResponseEntity<ClientEntity> findClientById(@PathVariable("id") Long id) {
+        final Optional<ClientEntity> clientOptional = this.clientService.findById(id);
         return clientOptional.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping
-    public ResponseEntity<Client> updateClient(@RequestBody UpdateClientDto updateClientDto) {
-        final Optional<Client> clientUpdated = this.clientService.findById(updateClientDto.getId());
+    public ResponseEntity<ClientEntity> updateClient(@RequestBody UpdateClientDto updateClientDto) {
+        final Optional<ClientEntity> clientUpdated = this.clientService.findById(updateClientDto.getId());
         return clientUpdated.map(client -> ResponseEntity.ok(this.clientService.update(updateClientDto, client))).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

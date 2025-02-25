@@ -3,7 +3,7 @@ package com.agricolacertini.service;
 import com.agricolacertini.dto.client.post.CreateClientDto;
 import com.agricolacertini.dto.client.put.UpdateClientDto;
 import com.agricolacertini.dto.client.get.ViewClientDto;
-import com.agricolacertini.entity.Client;
+import com.agricolacertini.entity.ClientEntity;
 import com.agricolacertini.mapper.ClientMapper;
 import com.agricolacertini.repository.ClientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,12 +26,12 @@ public class ClientService {
         this.clientMapper = clientMapper;
     }
 
-    public void delete(Client clientFromDB) {
-        clientFromDB.setDeleted(true);
-        this.clientRepository.save(clientFromDB);
+    public void delete(ClientEntity clientEntityFromDB) {
+        clientEntityFromDB.setDeleted(true);
+        this.clientRepository.save(clientEntityFromDB);
     }
 
-    public Optional<Client> findById(Long id) {
+    public Optional<ClientEntity> findById(Long id) {
         return this.getClientIfExists(id);
     }
 
@@ -44,19 +44,19 @@ public class ClientService {
                 .toList();
     }
 
-    private Optional<Client> getClientIfExists(Long clientId) {
+    private Optional<ClientEntity> getClientIfExists(Long clientId) {
         return this.clientRepository
                 .findById(clientId);
     }
 
     public void save(CreateClientDto createClientDto) {
-        Client clientCreated = this.clientMapper.clientDtoToClient(createClientDto);
+        ClientEntity clientEntityCreated = this.clientMapper.clientDtoToClient(createClientDto);
         // TODO check sul fiscal code
-        this.clientRepository.save(clientCreated);
+        this.clientRepository.save(clientEntityCreated);
     }
 
-    public Client update(UpdateClientDto updateClientDto, Client clientFromDB) {
-        Client clientToBeUpdated = this.clientMapper.updateClient(clientFromDB, updateClientDto);
-        return this.clientRepository.save(clientToBeUpdated);
+    public ClientEntity update(UpdateClientDto updateClientDto, ClientEntity clientEntityFromDB) {
+        ClientEntity clientEntityToBeUpdated = this.clientMapper.updateClient(clientEntityFromDB, updateClientDto);
+        return this.clientRepository.save(clientEntityToBeUpdated);
     }
 }
