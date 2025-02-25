@@ -2,10 +2,7 @@ package com.agricolacertini.dto.client;
 
 import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
+@Data
 public abstract class BaseClientDto {
     // TODO define validations
     private String name;

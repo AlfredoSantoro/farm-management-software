@@ -2,11 +2,8 @@ package com.agricolacertini.dto.client;
 
 import lombok.*;
 
-@Getter
-@Setter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class ViewClientDto extends BaseClientDto {
     private Long id;
 }
