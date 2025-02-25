@@ -4,7 +4,6 @@ import com.agricolacertini.dto.client.CreateClientDto;
 import com.agricolacertini.dto.client.UpdateClientDto;
 import com.agricolacertini.dto.client.ViewClientDto;
 import com.agricolacertini.entity.Client;
-import com.agricolacertini.exception.DataNotFound;
 import com.agricolacertini.mapper.ClientMapper;
 import com.agricolacertini.repository.ClientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +26,13 @@ public class ClientService {
         this.clientMapper = clientMapper;
     }
 
-    public Client findById(Long id) throws DataNotFound {
-        return this.getClientIfExists(id).orElseThrow(() -> new DataNotFound("Client not found"));
+    public void delete(Client clientFromDB) {
+        clientFromDB.setDeleted(true);
+        this.clientRepository.save(clientFromDB);
+    }
+
+    public Optional<Client> findById(Long id) {
+        return this.getClientIfExists(id);
     }
 
     public List<ViewClientDto> findAll() {
@@ -40,26 +44,19 @@ public class ClientService {
                 .toList();
     }
 
+    private Optional<Client> getClientIfExists(Long clientId) {
+        return this.clientRepository
+                .findById(clientId);
+    }
+
     public void save(CreateClientDto createClientDto) {
         Client clientCreated = this.clientMapper.clientDtoToClient(createClientDto);
         // TODO check sul fiscal code
         this.clientRepository.save(clientCreated);
     }
 
-    public Client update(UpdateClientDto updateClientDto) throws DataNotFound {
-        Client clientFromDB = this.getClientIfExists(updateClientDto.getId()).orElseThrow(() -> new DataNotFound("Client not found"));;
+    public Client update(UpdateClientDto updateClientDto, Client clientFromDB) {
         Client clientToBeUpdated = this.clientMapper.updateClient(clientFromDB, updateClientDto);
         return this.clientRepository.save(clientToBeUpdated);
-    }
-
-    public void delete(Long clientId) throws DataNotFound {
-        Client clientFromDB = this.getClientIfExists(clientId).orElseThrow(() -> new DataNotFound("Client not found"));
-        clientFromDB.setDeleted(true);
-        this.clientRepository.save(clientFromDB);
-    }
-
-    private Optional<Client> getClientIfExists(Long clientId) {
-        return this.clientRepository
-                .findById(clientId);
     }
 }
