@@ -1,8 +1,8 @@
 package com.agricolacertini.service;
 
-import com.agricolacertini.dto.client.CreateClientDto;
-import com.agricolacertini.dto.client.UpdateClientDto;
-import com.agricolacertini.dto.client.ViewClientDto;
+import com.agricolacertini.dto.client.post.CreateClientDto;
+import com.agricolacertini.dto.client.put.UpdateClientDto;
+import com.agricolacertini.dto.client.get.ViewClientDto;
 import com.agricolacertini.entity.Client;
 import com.agricolacertini.mapper.ClientMapper;
 import com.agricolacertini.repository.ClientRepository;

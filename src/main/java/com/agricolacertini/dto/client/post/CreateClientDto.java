@@ -1,11 +1,10 @@
-package com.agricolacertini.dto.client;
+package com.agricolacertini.dto.client.post;
 
+import com.agricolacertini.dto.client.BaseClientDto;
 import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class CreateClientDto extends BaseClientDto {
     // TODO define validations
     private String province;

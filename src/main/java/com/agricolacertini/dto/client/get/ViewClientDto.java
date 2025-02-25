@@ -1,5 +1,6 @@
-package com.agricolacertini.dto.client;
+package com.agricolacertini.dto.client.get;
 
+import com.agricolacertini.dto.client.BaseClientDto;
 import lombok.*;
 
 @Data

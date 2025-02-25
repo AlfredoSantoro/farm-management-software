@@ -1,8 +1,8 @@
 package com.agricolacertini.rest;
 
-import com.agricolacertini.dto.client.CreateClientDto;
-import com.agricolacertini.dto.client.UpdateClientDto;
-import com.agricolacertini.dto.client.ViewClientDto;
+import com.agricolacertini.dto.client.post.CreateClientDto;
+import com.agricolacertini.dto.client.put.UpdateClientDto;
+import com.agricolacertini.dto.client.get.ViewClientDto;
 import com.agricolacertini.entity.Client;
 import com.agricolacertini.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
