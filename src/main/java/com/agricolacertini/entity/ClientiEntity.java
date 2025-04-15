@@ -9,35 +9,35 @@ import java.util.Objects;
 @Table(name = "CLIENTE")
 @Getter
 @Setter
-public class ClientEntity {
+public class ClientiEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     @Column(name = "NOME")
-    private String name;
+    private String nome;
     @Column(name = "COGNOME")
-    private String surname;
+    private String cognome;
     @Column(name = "CELLULARE")
-    private String phone;
+    private String cellulare;
     @Column(name = "CF", unique = true)
-    private String fiscalCode;
+    private String codiceFiscale;
     @Column(name = "INDIRIZZO")
-    private String address;
+    private String indirizzo;
     @Column(name = "PROV")
-    private String province;
+    private String provincia;
     @Column(name = "COMUNE")
-    private String municipality;
+    private String comune;
     @Column(name = "ELIMINATO", nullable = false)
-    private Boolean deleted = false;
+    private Boolean eliminato = false;
 
-    public ClientEntity() {}
+    public ClientiEntity() {}
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        ClientEntity clientEntity = (ClientEntity) o;
-        return Objects.equals(id, clientEntity.id);
+        ClientiEntity clientiEntity = (ClientiEntity) o;
+        return Objects.equals(id, clientiEntity.id);
     }
 
     @Override
