@@ -1,4 +1,4 @@
-package com.agricolacertini.util;
+package com.agricolacertini.business.util;
 
 public class CodiceFiscaleValidator {
 

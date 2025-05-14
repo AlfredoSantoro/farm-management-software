@@ -1,4 +1,4 @@
-package com.agricolacertini.entity;
+package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,7 +9,7 @@ import java.util.Objects;
 @Table(name = "CLIENTE")
 @Getter
 @Setter
-public class ClientiEntity {
+public class ClienteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -31,13 +31,13 @@ public class ClientiEntity {
     @Column(name = "ELIMINATO", nullable = false)
     private Boolean eliminato = false;
 
-    public ClientiEntity() {}
+    public ClienteEntity() {}
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        ClientiEntity clientiEntity = (ClientiEntity) o;
-        return Objects.equals(id, clientiEntity.id);
+        ClienteEntity clienteEntity = (ClienteEntity) o;
+        return Objects.equals(id, clienteEntity.id);
     }
 
     @Override

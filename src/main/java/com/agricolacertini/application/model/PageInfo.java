@@ -1,0 +1,11 @@
+package com.agricolacertini.application.model;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Builder
+@Data
+public class PageInfo {
+    private int pageNumber;
+    private int pageSize;
+}
