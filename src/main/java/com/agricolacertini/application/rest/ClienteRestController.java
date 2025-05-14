@@ -50,7 +50,7 @@ public class ClienteRestController {
         return responseEntity;
     }
 
-    @PostMapping
+    @PostMapping("/search")
     public List<ViewDtoCliente> findClienti(@RequestParam(required = false) Integer pageNumber,
                                             @RequestParam(required = false) Integer pageSize,
                                             @RequestBody SearchData searchData) {
