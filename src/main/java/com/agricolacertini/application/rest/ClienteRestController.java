@@ -61,7 +61,7 @@ public class ClienteRestController {
             pageSize = this.pageSize;
         }
 
-        return this.clienteService.findAll(PageInfo.builder().build(), searchData);
+        return this.clienteService.findAll(PageInfo.builder().pageNumber(pageNumber).pageSize(pageSize).build(), searchData);
     }
 
     @GetMapping("/{id}")

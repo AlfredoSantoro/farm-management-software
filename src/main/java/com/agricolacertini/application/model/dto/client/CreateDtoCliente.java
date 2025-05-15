@@ -7,6 +7,8 @@ import lombok.*;
 @EqualsAndHashCode(callSuper = true)
 public class CreateDtoCliente extends ClienteBaseDto {
     private String provincia;
-    @Pattern(regexp = "^$|^[A-Z]{6}[0-9]{2}[A-EHLMPRST][0-9]{2}[A-Z][0-9]{3}[A-Z]$", message = "codice fiscale non valido")
+    private String comune;
+    @Pattern(regexp = "^[A-Z]{6}[0-9]{2}[A-EHLMPRST][0-9]{2}[A-Z][0-9]{3}[A-Z]$", message = "codice fiscale non valido")
     private String codiceFiscale;
+
 }

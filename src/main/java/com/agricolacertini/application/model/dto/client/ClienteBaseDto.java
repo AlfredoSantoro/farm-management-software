@@ -9,8 +9,8 @@ public abstract class ClienteBaseDto {
     private String cognome;
     private String indirizzo;
     @Pattern(
-            regexp = "$|^\\+39\\s?3\\d{2}\\s?\\d{6,7}$",
-            message = "Il numero di cellulare deve essere nel formato +39 3XX XXXXXX"
+            regexp = "^(\\+39)?3\\d{9}$",
+            message = "Il numero di cellulare deve essere nel formato +393XXXXXXXX oppure 3XXXXXXXXX"
     )
     private String cellulare;
 }

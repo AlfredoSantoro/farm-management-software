@@ -11,15 +11,15 @@ import java.util.Objects;
 public class ClienteSpecification {
 
     protected Specification<ClienteEntity> getNomeLikeSpec(String nome) {
-        return ((root, query, builder) -> builder.like(root.get("nome"), "%" + nome + "%"));
+        return ((root, query, builder) -> builder.like(builder.lower(root.get("nome")), "%" + nome.toLowerCase() + "%"));
     }
 
     protected Specification<ClienteEntity> getCognomeLikeSpec(String cognome) {
-        return ((root, query, builder) -> builder.like(root.get("cognome"), "%" + cognome + "%"));
+        return ((root, query, builder) -> builder.like(builder.lower(root.get("cognome")), "%" + cognome.toLowerCase() + "%"));
     }
 
     protected Specification<ClienteEntity> getIndirizzoLikeSpec(String indirizzo) {
-        return ((root, query, builder) -> builder.like(root.get("indirizzo"), "%" + indirizzo + "%"));
+        return ((root, query, builder) -> builder.like(builder.lower(root.get("indirizzo")), "%" + indirizzo.toLowerCase() + "%"));
     }
 
     public Specification<ClienteEntity> getNomeCognomeIndirizzoLikeSpecs(SearchData searchData) {
@@ -29,10 +29,10 @@ public class ClienteSpecification {
             filters = filters.and(this.getNomeLikeSpec(searchData.getNome()));
 
         if (!Objects.isNull(searchData.getCognome()) && !Strings.isBlank(searchData.getCognome()))
-            filters = filters.and(this.getNomeLikeSpec(searchData.getCognome()));
+            filters = filters.and(this.getCognomeLikeSpec(searchData.getCognome()));
 
         if (!Objects.isNull(searchData.getIndirizzo()) && !Strings.isBlank(searchData.getIndirizzo()))
-            filters = filters.and(this.getNomeLikeSpec(searchData.getIndirizzo()));
+            filters = filters.and(this.getIndirizzoLikeSpec(searchData.getIndirizzo()));
 
         return filters;
     }
