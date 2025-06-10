@@ -62,6 +62,9 @@ public class ClienteService {
 
     public void save(CreateDtoCliente createClientDto) {
         ClienteEntity clienteEntity = this.clienteMapper.clientDtoToClient(createClientDto);
+        if (clienteEntity.getCodiceFiscale() != null) {
+            clienteEntity.setCodiceFiscale(clienteEntity.getCodiceFiscale().isEmpty() ? null : clienteEntity.getCodiceFiscale());
+        }
         this.clienteRepository.save(clienteEntity);
     }
 

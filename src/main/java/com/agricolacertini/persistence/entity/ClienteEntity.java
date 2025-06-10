@@ -14,19 +14,19 @@ public class ClienteEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-    @Column(name = "NOME")
+    @Column(name = "NOME", nullable = false)
     private String nome;
-    @Column(name = "COGNOME")
+    @Column(name = "COGNOME", nullable = false)
     private String cognome;
-    @Column(name = "CELLULARE")
+    @Column(name = "CELLULARE", nullable = false)
     private String cellulare;
     @Column(name = "CF", unique = true)
     private String codiceFiscale;
-    @Column(name = "INDIRIZZO")
+    @Column(name = "INDIRIZZO", nullable = false)
     private String indirizzo;
-    @Column(name = "PROV")
+    @Column(name = "PROV", nullable = false)
     private String provincia;
-    @Column(name = "COMUNE")
+    @Column(name = "COMUNE", nullable = false)
     private String comune;
     @Column(name = "ELIMINATO", nullable = false)
     private Boolean eliminato = false;
