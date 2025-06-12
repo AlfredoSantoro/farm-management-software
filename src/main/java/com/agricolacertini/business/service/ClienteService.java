@@ -6,6 +6,7 @@ import com.agricolacertini.application.model.dto.client.SearchData;
 import com.agricolacertini.application.model.dto.client.UpdateDtoCliente;
 import com.agricolacertini.application.model.dto.client.ViewDtoCliente;
 import com.agricolacertini.business.specification.ClienteSpecification;
+import com.agricolacertini.business.util.CodiceFiscaleValidator;
 import com.agricolacertini.persistence.entity.ClienteEntity;
 import com.agricolacertini.business.mapper.ClienteMapper;
 import com.agricolacertini.persistence.repository.ClienteRepository;
@@ -60,11 +61,13 @@ public class ClienteService {
                 .findById(clientId);
     }
 
-    public void save(CreateDtoCliente createClientDto) {
-        ClienteEntity clienteEntity = this.clienteMapper.clientDtoToClient(createClientDto);
-        if (clienteEntity.getCodiceFiscale() != null) {
-            clienteEntity.setCodiceFiscale(clienteEntity.getCodiceFiscale().isEmpty() ? null : clienteEntity.getCodiceFiscale());
+    public void save(CreateDtoCliente createClientDto) throws Exception {
+        if (!createClientDto.getCodiceFiscale().isEmpty()) {
+            if (!CodiceFiscaleValidator.isValid(createClientDto.getCodiceFiscale())) {
+                throw new Exception("Codice fiscale non valido");
+            }
         }
+        ClienteEntity clienteEntity = this.clienteMapper.clientDtoToClient(createClientDto);
         this.clienteRepository.save(clienteEntity);
     }
 
