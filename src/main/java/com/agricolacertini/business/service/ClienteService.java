@@ -47,13 +47,8 @@ public class ClienteService {
         return this.clienteRepository
                 .findAll(this.clienteSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()))
                 .stream()
-                .filter(this::isNotDeleted)
                 .map(this.clienteMapper::clientToViewClientDto)
                 .toList();
-    }
-
-    private boolean isNotDeleted(ClienteEntity clienteEntity) {
-        return clienteEntity.getEliminato() == false;
     }
 
     private Optional<ClienteEntity> getClientIfExists(Long clientId) {

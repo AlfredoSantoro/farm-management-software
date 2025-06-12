@@ -23,7 +23,7 @@ public class ClienteSpecification {
     }
 
     public Specification<ClienteEntity> getNomeCognomeIndirizzoLikeSpecs(SearchData searchData) {
-        Specification<ClienteEntity> filters = Specification.where(null);
+        Specification<ClienteEntity> filters = Specification.where(this.getClientiNonEliminati());
 
         if (!Objects.isNull(searchData.getNome()) && !Strings.isBlank(searchData.getNome()))
             filters = filters.and(this.getNomeLikeSpec(searchData.getNome()));
@@ -35,5 +35,9 @@ public class ClienteSpecification {
             filters = filters.and(this.getIndirizzoLikeSpec(searchData.getIndirizzo()));
 
         return filters;
+    }
+
+    private Specification<ClienteEntity> getClientiNonEliminati() {
+        return ((root, query, builder) -> builder.isFalse(root.get("eliminato")));
     }
 }
