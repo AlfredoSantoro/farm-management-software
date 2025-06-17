@@ -3,6 +3,8 @@ package com.agricolacertini.persistence.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
@@ -28,6 +30,10 @@ public class ClienteEntity {
     private String provincia;
     @Column(name = "COMUNE", nullable = false)
     private String comune;
+    @Column(name = "CODICE_IDENTIFICATIVO_ASL")
+    private String codiceIdentificativoAsl;
+    @Column(name = "DATA_DI_NASCITA")
+    private LocalDate dataNascita;
     @Column(name = "ELIMINATO", nullable = false)
     private Boolean eliminato = false;
 

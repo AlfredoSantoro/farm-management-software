@@ -11,11 +11,15 @@ public abstract class ClienteBaseDto {
     @NotNull
     private String cognome;
     @NotNull
-    private String indirizzo;
-    @NotNull
     @Pattern(
             regexp = "^(\\+39)?3\\d{9}$",
             message = "Il numero di cellulare deve essere nel formato +393XXXXXXXX oppure 3XXXXXXXXX"
     )
     private String cellulare;
+    @NotNull
+    private String provincia;
+    @NotNull
+    private String comune;
+    @NotNull
+    private String indirizzo;
 }
