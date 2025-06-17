@@ -8,4 +8,6 @@ import lombok.Data;
 public class PageInfo {
     private int pageNumber;
     private int pageSize;
+    private int totalPages;
+    private long totalElements;
 }

@@ -1,16 +1,14 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.PageInfo;
-import com.agricolacertini.application.model.dto.client.CreateDtoCliente;
-import com.agricolacertini.application.model.dto.client.SearchData;
-import com.agricolacertini.application.model.dto.client.UpdateDtoCliente;
-import com.agricolacertini.application.model.dto.client.ViewDtoCliente;
+import com.agricolacertini.application.model.dto.client.*;
 import com.agricolacertini.business.specification.ClienteSpecification;
 import com.agricolacertini.business.util.CodiceFiscaleValidator;
 import com.agricolacertini.persistence.entity.ClienteEntity;
 import com.agricolacertini.business.mapper.ClienteMapper;
 import com.agricolacertini.persistence.repository.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,12 +41,25 @@ public class ClienteService {
         return this.getClientIfExists(id);
     }
 
-    public List<ViewDtoCliente> findAll(PageInfo pageInfo, SearchData searchData) {
-        return this.clienteRepository
-                .findAll(this.clienteSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()))
-                .stream()
-                .map(this.clienteMapper::clientToViewClientDto)
-                .toList();
+    public RicercaClientiResponse findAll(PageInfo pageInfo, SearchData searchData) {
+        Page<ClienteEntity> page = this.clienteRepository
+                .findAll(this.clienteSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData), PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()));
+        PageInfo pageInfoResponse = PageInfo
+                .builder()
+                .totalPages(page.getTotalPages())
+                .totalElements(page.getTotalElements())
+                .pageNumber(page.getPageable().getPageNumber())
+                .pageSize(page.getPageable().getPageSize())
+                .build();
+        return RicercaClientiResponse
+                .builder()
+                .ricercaClientiDtoList(
+                        page
+                                .stream()
+                                .map(this.clienteMapper::clientToRicercaClientiDto)
+                                .toList())
+                .pageInfo(pageInfoResponse)
+                .build();
     }
 
     private Optional<ClienteEntity> getClientIfExists(Long clientId) {

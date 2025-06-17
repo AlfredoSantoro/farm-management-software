@@ -1,10 +1,7 @@
 package com.agricolacertini.application.rest;
 
 import com.agricolacertini.application.model.PageInfo;
-import com.agricolacertini.application.model.dto.client.CreateDtoCliente;
-import com.agricolacertini.application.model.dto.client.SearchData;
-import com.agricolacertini.application.model.dto.client.UpdateDtoCliente;
-import com.agricolacertini.application.model.dto.client.ViewDtoCliente;
+import com.agricolacertini.application.model.dto.client.*;
 import com.agricolacertini.persistence.entity.ClienteEntity;
 import com.agricolacertini.business.service.ClienteService;
 import jakarta.validation.Valid;
@@ -59,9 +56,9 @@ public class ClienteRestController {
     }
 
     @PostMapping("/search")
-    public List<ViewDtoCliente> findClienti(@RequestParam(required = false) Integer pageNumber,
-                                            @RequestParam(required = false) Integer pageSize,
-                                            @RequestBody SearchData searchData) {
+    public RicercaClientiResponse findClienti(@RequestParam(required = false) Integer pageNumber,
+                                                    @RequestParam(required = false) Integer pageSize,
+                                                    @RequestBody SearchData searchData) {
         if (Objects.isNull(pageNumber)) {
             pageNumber = this.pageNumber;
         }
