@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
-@Table(name = "CLIENTE")
+@Table(name = "CLIENTE", schema = "certini")
 @Getter
 @Setter
 public class ClienteEntity {

@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -68,7 +69,7 @@ public class ClienteService {
     }
 
     public void save(CreateDtoCliente createClientDto) throws Exception {
-        if (!createClientDto.getCodiceFiscale().isEmpty()) {
+        if (!Objects.isNull(createClientDto.getCodiceFiscale()) && !createClientDto.getCodiceFiscale().isEmpty()) {
             if (!CodiceFiscaleValidator.isValid(createClientDto.getCodiceFiscale())) {
                 throw new Exception("Codice fiscale non valido");
             }
