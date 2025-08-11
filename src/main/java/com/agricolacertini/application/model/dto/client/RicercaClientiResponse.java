@@ -9,6 +9,6 @@ import java.util.List;
 @Builder
 @Data
 public class RicercaClientiResponse {
-    private List<RicercaClientiDto> ricercaClientiDtoList;
+    private List<SearchClientsDto> searchClientsDtoList;
     PageInfo pageInfo;
 }

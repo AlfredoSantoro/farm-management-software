@@ -4,6 +4,6 @@ import lombok.*;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class UpdateDtoCliente extends CreateDtoCliente {
+public class UpdateDtoClient extends CreateDtoClient {
     private Long id;
 }

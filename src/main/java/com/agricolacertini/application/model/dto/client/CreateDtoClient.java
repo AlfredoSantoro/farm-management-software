@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class CreateDtoCliente extends ClienteBaseDto {
+public class CreateDtoClient extends ClientBaseDto {
     private String codiceFiscale;
     private LocalDate dataNascita;
     private String codiceIdentificativoAsl;

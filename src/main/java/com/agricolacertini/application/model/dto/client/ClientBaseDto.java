@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 @Data
-public abstract class ClienteBaseDto {
+public abstract class ClientBaseDto {
     @NotNull
     private String nome;
     @NotNull
