@@ -8,7 +8,7 @@ import java.util.List;
 
 @Builder
 @Data
-public class RicercaClientiResponse {
+public class SearchClientResponse {
     private List<SearchClientsDto> searchClientsDtoList;
     PageInfo pageInfo;
 }
