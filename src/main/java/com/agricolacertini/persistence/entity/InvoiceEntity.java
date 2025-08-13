@@ -26,6 +26,9 @@ public class InvoiceEntity {
     @Column(name = "QUANTITA_RICEVUTA")
     private Integer quantityReceived;
 
+    @Column(name = "NOTE")
     private String note;
+
+    @Column(name = "PAGATA")
     private boolean isPaid;
 }

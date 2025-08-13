@@ -25,11 +25,9 @@ import java.util.Optional;
  */
 @RestController
 @RequestMapping("/clients")
-public class ClientRestController {
+public class ClientRestController extends BaseRestController {
 
     private final ClientService clientService;
-    private static final int pageNumber = 0;
-    private static final int pageSize = 10;
 
     @Autowired
     public ClientRestController(ClientService clientService) {
@@ -64,8 +62,8 @@ public class ClientRestController {
                                            @RequestBody SearchData searchData) {
         SearchClientResponse body = this.clientService.findAll(PageInfo
                 .builder()
-                .pageNumber(pageNumber == null ? ClientRestController.pageNumber : pageNumber)
-                .pageSize(pageSize == null ? ClientRestController.pageSize : pageSize)
+                .pageNumber(this.getPageNumber(pageNumber))
+                .pageSize(this.getPageSize(pageSize))
                 .build(), searchData);
         return ResponseEntity.ok(body);
     }

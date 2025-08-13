@@ -18,7 +18,7 @@ public class SupplierEntity {
     @Id
     @Column(name = "CODICE_PROVENIENZA")
     private String codiceProvenienza;
-    @Column(name = "PARTITA_IVA")
+    @Column(name = "PARTITA_IVA", nullable = false, unique = true)
     private String partitaIva;
     private String telefono;
     private String indirizzo;
