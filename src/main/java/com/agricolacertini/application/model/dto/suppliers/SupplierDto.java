@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SupplierDto {
     @NotBlank
-    private String codProv;
+    private String codiceProvenienza;
     @NotBlank
     private String partitaIva;
     private String telefono;

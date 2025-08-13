@@ -98,13 +98,13 @@ public class SupplierService {
      * @throws CertiniSupplierNotFoundException if a supplier with the specified codice provenienza is not found
      */
     public SupplierEntity updateSupplier(SupplierDto supplierDto) throws CertiniSupplierNotFoundException {
-        return this.supplierRepository.findById(supplierDto.getCodProv())
+        return this.supplierRepository.findById(supplierDto.getCodiceProvenienza())
                 .map(supplierFromDb -> {
                     SupplierEntity supplierToBeUpdated = supplierMapper.updateSupplier(supplierFromDb, supplierDto);
                     return this.supplierRepository.save(supplierToBeUpdated);
                 })
                 .orElseThrow(() -> new CertiniSupplierNotFoundException(
-                        String.format(SUPPLIER_NOT_FOUND_MESSAGE, supplierDto.getCodProv())
+                        String.format(SUPPLIER_NOT_FOUND_MESSAGE, supplierDto.getCodiceProvenienza())
                 ));
     }
 
