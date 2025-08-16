@@ -1,9 +1,6 @@
 package com.agricolacertini.persistence.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,6 +13,8 @@ import java.util.Objects;
 public class SupplierEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
     @Column(name = "CODICE_PROVENIENZA")
     private String codiceProvenienza;
     @Column(name = "PARTITA_IVA", nullable = false, unique = true)
@@ -29,11 +28,12 @@ public class SupplierEntity {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         SupplierEntity that = (SupplierEntity) o;
-        return Objects.equals(codiceProvenienza, that.codiceProvenienza);
+        return Objects.equals(id, that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(codiceProvenienza);
+        return Objects.hashCode(id);
     }
+
 }

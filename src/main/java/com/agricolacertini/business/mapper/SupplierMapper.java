@@ -1,6 +1,7 @@
 package com.agricolacertini.business.mapper;
 
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
+import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.persistence.entity.SupplierEntity;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
@@ -40,6 +41,6 @@ public interface SupplierMapper {
      * @param supplierDto the source {@code SupplierDto} containing the updated data
      * @return the updated {@code SupplierEntity} after applying the changes from the {@code SupplierDto}
      */
-    SupplierEntity updateSupplier(@MappingTarget SupplierEntity supplierEntityToBeUpdated, SupplierDto supplierDto);
+    SupplierEntity updateSupplier(@MappingTarget SupplierEntity supplierEntityToBeUpdated, UpdateSupplierDto supplierDto);
 
 }

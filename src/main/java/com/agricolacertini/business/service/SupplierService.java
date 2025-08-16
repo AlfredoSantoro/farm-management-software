@@ -3,6 +3,7 @@ package com.agricolacertini.business.service;
 import com.agricolacertini.application.model.PageInfo;
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
+import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.business.exception.CertiniInvalidCodProvenienzaException;
 import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
 import com.agricolacertini.business.mapper.SupplierMapper;
@@ -38,13 +39,13 @@ public class SupplierService {
     }
 
     /**
-     * Finds a SupplierEntity by its unique codice provenienza.
+     * Finds a SupplierEntity by its unique id.
      *
-     * @param codiceProvenienza the codice provenienza of the supplier to be retrieved, must not be null.
+     * @param id of the supplier to be retrieved, must not be null.
      * @return an Optional containing the SupplierEntity if found, or an empty Optional if not found.
      */
-    public Optional<SupplierEntity> findById(String codiceProvenienza) {
-        return this.supplierRepository.findById(codiceProvenienza);
+    public Optional<SupplierEntity> findById(Long id) {
+        return this.supplierRepository.findById(id);
     }
 
     /**
@@ -93,18 +94,18 @@ public class SupplierService {
      * updates its details using the provided SupplierDto, and saves the updated supplier.
      * If the supplier with the specified codice provenienza is not found, a CertiniSupplierNotFoundException is thrown.
      *
-     * @param supplierDto the data transfer object containing the updated information of the supplier
+     * @param updateSupplierDto the data transfer object containing the updated information of the supplier
      * @return the updated SupplierEntity after it is saved in the database
      * @throws CertiniSupplierNotFoundException if a supplier with the specified codice provenienza is not found
      */
-    public SupplierEntity updateSupplier(SupplierDto supplierDto) throws CertiniSupplierNotFoundException {
-        return this.supplierRepository.findById(supplierDto.getCodiceProvenienza())
+    public SupplierEntity updateSupplier(UpdateSupplierDto updateSupplierDto) throws CertiniSupplierNotFoundException {
+        return this.supplierRepository.findById(updateSupplierDto.getId())
                 .map(supplierFromDb -> {
-                    SupplierEntity supplierToBeUpdated = supplierMapper.updateSupplier(supplierFromDb, supplierDto);
+                    SupplierEntity supplierToBeUpdated = supplierMapper.updateSupplier(supplierFromDb, updateSupplierDto);
                     return this.supplierRepository.save(supplierToBeUpdated);
                 })
                 .orElseThrow(() -> new CertiniSupplierNotFoundException(
-                        String.format(SUPPLIER_NOT_FOUND_MESSAGE, supplierDto.getCodiceProvenienza())
+                        String.format(SUPPLIER_NOT_FOUND_MESSAGE, updateSupplierDto.getCodiceProvenienza())
                 ));
     }
 

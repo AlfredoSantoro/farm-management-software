@@ -2,6 +2,7 @@ package com.agricolacertini.application.rest;
 
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
+import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.business.exception.CertiniInvalidCodProvenienzaException;
 import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
 import com.agricolacertini.business.service.SupplierService;
@@ -32,13 +33,13 @@ public class SupplierRestController extends BaseRestController {
     /**
      * Retrieves a supplier entity by its unique identifier.
      *
-     * @param codProvenienza the unique identifier of the supplier to retrieve
+     * @param id the unique identifier of the supplier to retrieve
      * @return a {@code ResponseEntity} containing the supplier entity if found, or a {@code ResponseEntity} with
      *         a 404 Not Found status if the supplier entity does not exist
      */
     @GetMapping("/{id}")
-    public ResponseEntity<SupplierEntity> findById(@PathVariable("id") String codProvenienza) {
-        final Optional<SupplierEntity> supplierEntityOptional = this.supplierService.findById(codProvenienza);
+    public ResponseEntity<SupplierEntity> findById(@PathVariable("id") Long id) {
+        final Optional<SupplierEntity> supplierEntityOptional = this.supplierService.findById(id);
         return supplierEntityOptional.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -88,7 +89,7 @@ public class SupplierRestController extends BaseRestController {
      *         supplier was successfully updated, or an HTTP 404 Not Found status if the supplier does not exist
      */
     @PutMapping
-    public ResponseEntity<SupplierEntity> updateSupplier(@RequestBody @Valid SupplierDto supplierDto) {
+    public ResponseEntity<SupplierEntity> updateSupplier(@RequestBody @Valid UpdateSupplierDto supplierDto) {
         try {
             SupplierEntity updatedSupplier = this.supplierService.updateSupplier(supplierDto);
             return ResponseEntity.ok(updatedSupplier);
