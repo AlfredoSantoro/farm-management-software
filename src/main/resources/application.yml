@@ -14,7 +14,7 @@ spring:
   jpa:
     hibernate:
       # defining hibernate-orm strategy
-      ddl-auto: update
+      ddl-auto: none
     show-sql: true
     properties:
       hibernate:
