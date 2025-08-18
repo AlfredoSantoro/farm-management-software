@@ -14,8 +14,8 @@ import java.util.Objects;
 @NoArgsConstructor
 public class InvoiceId implements Serializable {
 
-    private String nomeRazza;
-    private String codiceProvenienza;
+    private Long idRazza;
+    private Long idSupplier;
     @Column(name = "data_timestamp")
     private LocalDateTime dateTimestamp;
 
@@ -23,11 +23,11 @@ public class InvoiceId implements Serializable {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         InvoiceId invoiceId = (InvoiceId) o;
-        return Objects.equals(nomeRazza, invoiceId.nomeRazza) && Objects.equals(codiceProvenienza, invoiceId.codiceProvenienza) && Objects.equals(dateTimestamp, invoiceId.dateTimestamp);
+        return Objects.equals(idRazza, invoiceId.idRazza) && Objects.equals(idSupplier, invoiceId.idSupplier);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nomeRazza, codiceProvenienza, dateTimestamp);
+        return Objects.hash(idRazza, idSupplier);
     }
 }

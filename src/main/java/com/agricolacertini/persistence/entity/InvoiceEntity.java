@@ -14,13 +14,13 @@ public class InvoiceEntity {
     private InvoiceId id;
 
     @ManyToOne
-    @MapsId("nomeRazza")
-    @JoinColumn(name = "NOME_RAZZA")
+    @MapsId("idRazza")
+    @JoinColumn(name = "id_animal")
     private AnimalEntity animal;
 
     @ManyToOne
-    @MapsId("codiceProvenienza")
-    @JoinColumn(name = "CODICE_PROVENIENZA")
+    @MapsId("idSupplier")
+    @JoinColumn(name = "id_supplier")
     private SupplierEntity supplierEntity;
 
     @Column(name = "QUANTITA_RICEVUTA")

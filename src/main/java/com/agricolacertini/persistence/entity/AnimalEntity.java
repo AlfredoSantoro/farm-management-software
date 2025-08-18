@@ -1,9 +1,6 @@
 package com.agricolacertini.persistence.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,8 +10,12 @@ import lombok.Setter;
 @Setter
 public class AnimalEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
     @Column(name = "NOME_RAZZA")
     private String nomeRazza;
     private String colore;
     private String note;
+
+
 }
