@@ -13,7 +13,7 @@ import com.agricolacertini.business.util.FiscalCodeValidator;
 import com.agricolacertini.persistence.entity.ClientEntity;
 import com.agricolacertini.persistence.repository.ClientRepository;
 import io.micrometer.common.util.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -22,22 +22,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
-@Transactional
+@RequiredArgsConstructor
 public class ClientService {
 
     private final ClientRepository clientRepository;
     private final ClientMapper clientMapper;
     private final ClientSpecification clientSpecification;
     private static final String CLIENT_NOT_FOUND_MESSAGE = "client with id %d not found";
-
-    @Autowired
-    public ClientService(ClientRepository clientRepository,
-                         ClientMapper clientMapper,
-                         ClientSpecification clientSpecification) {
-        this.clientRepository = clientRepository;
-        this.clientMapper = clientMapper;
-        this.clientSpecification = clientSpecification;
-    }
 
     /**
      * Marks a client as deleted by setting the eliminato field to true.
@@ -47,6 +38,7 @@ public class ClientService {
      * @param userId the ID of the client to be marked as deleted
      * @throws CertiniClientNotFoundException if no client with the specified ID exists or is already deleted
      */
+    @Transactional
     public void markAsDeleted(Long userId) throws CertiniClientNotFoundException {
         clientRepository.findByIdAndEliminatoFalse(userId)
                 .map(client -> {
@@ -64,6 +56,7 @@ public class ClientService {
      * @return an {@code Optional} containing the {@code ClientEntity} if found and not marked as deleted,
      *         otherwise an empty {@code Optional}
      */
+    @Transactional(readOnly = true)
     public Optional<ClientEntity> findById(Long id) {
         return this.clientRepository.findByIdAndEliminatoFalse(id);
     }
@@ -75,6 +68,7 @@ public class ClientService {
      *                   and indirizzo
      * @return a {@link SearchClientResponse} containing the list of matched clients and pagination information
      */
+    @Transactional(readOnly = true)
     public SearchClientResponse findAll(PageInfo pageInfo, SearchData searchData) {
         Page<ClientEntity> page = this.clientRepository
                 .findAll(this.clientSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),
@@ -103,6 +97,7 @@ public class ClientService {
      * @throws CertiniInvalidFiscalCodeException if the fiscal code format is invalid
      * @throws IllegalArgumentException          if the client DTO is null
      */
+    @Transactional
     public ClientEntity save(CreateDtoClient clientDto) throws CertiniInvalidFiscalCodeException {
         validateInput(clientDto);
         validateFiscalCode(clientDto.getCodiceFiscale());
@@ -119,6 +114,7 @@ public class ClientService {
      * @return the updated {@code ClientEntity} after saving it to the database
      * @throws CertiniClientNotFoundException if no client with the specified ID exists or if the client is marked as deleted
      */
+    @Transactional
     public ClientEntity updateClient(UpdateDtoClient clientDto) throws CertiniClientNotFoundException  {
         return clientRepository.findByIdAndEliminatoFalse(clientDto.getId())
                 .map(clientEntityFromDB -> {

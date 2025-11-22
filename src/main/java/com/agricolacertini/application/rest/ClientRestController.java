@@ -10,7 +10,7 @@ import com.agricolacertini.business.exception.CertiniInvalidFiscalCodeException;
 import com.agricolacertini.business.service.ClientService;
 import com.agricolacertini.persistence.entity.ClientEntity;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,14 +25,10 @@ import java.util.Optional;
  */
 @RestController
 @RequestMapping("/clients")
+@RequiredArgsConstructor
 public class ClientRestController extends BaseRestController {
 
     private final ClientService clientService;
-
-    @Autowired
-    public ClientRestController(ClientService clientService) {
-        this.clientService = clientService;
-    }
 
     /**
      * Retrieves a client entity by its unique identifier.
