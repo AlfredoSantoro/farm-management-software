@@ -8,7 +8,7 @@ import lombok.Setter;
 @Table(name = "FATTURA", schema = "certini")
 @Getter
 @Setter
-public class InvoiceEntity {
+public class Fattura {
 
     @EmbeddedId
     private InvoiceId id;
@@ -16,12 +16,12 @@ public class InvoiceEntity {
     @ManyToOne
     @MapsId("idRazza")
     @JoinColumn(name = "id_animal")
-    private AnimalEntity animal;
+    private Animale animal;
 
     @ManyToOne
     @MapsId("idSupplier")
     @JoinColumn(name = "id_supplier")
-    private SupplierEntity supplierEntity;
+    private Fornitore fornitore;
 
     @Column(name = "QUANTITA_RICEVUTA")
     private Integer quantityReceived;

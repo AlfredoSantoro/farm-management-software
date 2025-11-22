@@ -11,7 +11,7 @@ import java.util.Objects;
 @Table(name = "CLIENTE", schema = "certini")
 @Getter
 @Setter
-public class ClientEntity {
+public class Cliente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -37,13 +37,13 @@ public class ClientEntity {
     @Column(name = "ELIMINATO", nullable = false)
     private Boolean eliminato = false;
 
-    public ClientEntity() {}
+    public Cliente() {}
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        ClientEntity clientEntity = (ClientEntity) o;
-        return Objects.equals(id, clientEntity.id);
+        Cliente cliente = (Cliente) o;
+        return Objects.equals(id, cliente.id);
     }
 
     @Override

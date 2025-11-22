@@ -8,7 +8,7 @@ import com.agricolacertini.application.model.dto.client.UpdateDtoClient;
 import com.agricolacertini.business.exception.CertiniClientNotFoundException;
 import com.agricolacertini.business.exception.CertiniInvalidFiscalCodeException;
 import com.agricolacertini.business.service.ClientService;
-import com.agricolacertini.persistence.entity.ClientEntity;
+import com.agricolacertini.persistence.entity.Cliente;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/clients")
 @RequiredArgsConstructor
-public class ClientRestController extends BaseRestController {
+public class ClienteRestController extends BaseRestController {
 
     private final ClientService clientService;
 
@@ -38,8 +38,8 @@ public class ClientRestController extends BaseRestController {
      *         a status of {@code 404 Not Found} if the client does not exist
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ClientEntity> findById(@PathVariable("id") Long id) {
-        final Optional<ClientEntity> clientOptional = this.clientService.findById(id);
+    public ResponseEntity<Cliente> findById(@PathVariable("id") Long id) {
+        final Optional<Cliente> clientOptional = this.clientService.findById(id);
         return clientOptional.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -73,9 +73,9 @@ public class ClientRestController extends BaseRestController {
      *         or an error response with HTTP status 400 (Bad Request) if the fiscal code is invalid
      */
     @PostMapping
-    public ResponseEntity<ClientEntity> createClient(@RequestBody @Valid CreateDtoClient clientDto) {
+    public ResponseEntity<Cliente> createClient(@RequestBody @Valid CreateDtoClient clientDto) {
         try {
-            ClientEntity newClient = this.clientService.save(clientDto);
+            Cliente newClient = this.clientService.save(clientDto);
             return ResponseEntity.status(HttpStatus.CREATED).body(newClient);
         } catch (CertiniInvalidFiscalCodeException certiniInvalidFiscalCodeException) {
             return handleInvalidFiscalCode(certiniInvalidFiscalCodeException);
@@ -111,7 +111,7 @@ public class ClientRestController extends BaseRestController {
      * or a 404 Not Found status if the client cannot be found
      */
     @PutMapping
-    public ResponseEntity<ClientEntity> updateClient(@RequestBody UpdateDtoClient clientDto) {
+    public ResponseEntity<Cliente> updateClient(@RequestBody UpdateDtoClient clientDto) {
         try {
             this.clientService.updateClient(clientDto);
             return ResponseEntity.ok(this.clientService.updateClient(clientDto));
@@ -128,7 +128,7 @@ public class ClientRestController extends BaseRestController {
      * @return a {@code ResponseEntity} with an HTTP 400 Bad Request status and a header containing
      *         the error message from the exception
      */
-    private ResponseEntity<ClientEntity> handleInvalidFiscalCode(CertiniInvalidFiscalCodeException e) {
+    private ResponseEntity<Cliente> handleInvalidFiscalCode(CertiniInvalidFiscalCodeException e) {
         return ResponseEntity
                 .badRequest()
                 .header("X-Error-Message", e.getMessage())

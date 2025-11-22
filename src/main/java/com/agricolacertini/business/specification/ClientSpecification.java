@@ -1,7 +1,7 @@
 package com.agricolacertini.business.specification;
 
 import com.agricolacertini.application.model.dto.client.SearchData;
-import com.agricolacertini.persistence.entity.ClientEntity;
+import com.agricolacertini.persistence.entity.Cliente;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
@@ -10,20 +10,20 @@ import java.util.Objects;
 @Component
 public class ClientSpecification {
 
-    protected Specification<ClientEntity> getNomeLikeSpec(String nome) {
+    protected Specification<Cliente> getNomeLikeSpec(String nome) {
         return ((root, query, builder) -> builder.like(builder.lower(root.get("nome")), "%" + nome.toLowerCase() + "%"));
     }
 
-    protected Specification<ClientEntity> getCognomeLikeSpec(String cognome) {
+    protected Specification<Cliente> getCognomeLikeSpec(String cognome) {
         return ((root, query, builder) -> builder.like(builder.lower(root.get("cognome")), "%" + cognome.toLowerCase() + "%"));
     }
 
-    protected Specification<ClientEntity> getIndirizzoLikeSpec(String indirizzo) {
+    protected Specification<Cliente> getIndirizzoLikeSpec(String indirizzo) {
         return ((root, query, builder) -> builder.like(builder.lower(root.get("indirizzo")), "%" + indirizzo.toLowerCase() + "%"));
     }
 
-    public Specification<ClientEntity> getNomeCognomeIndirizzoLikeSpecs(SearchData searchData) {
-        Specification<ClientEntity> filters = Specification.where(this.getClientiNonEliminati());
+    public Specification<Cliente> getNomeCognomeIndirizzoLikeSpecs(SearchData searchData) {
+        Specification<Cliente> filters = Specification.where(this.getClientiNonEliminati());
 
         if (!Objects.isNull(searchData.getNome()) && !Strings.isBlank(searchData.getNome()))
             filters = filters.and(this.getNomeLikeSpec(searchData.getNome()));
@@ -37,7 +37,7 @@ public class ClientSpecification {
         return filters;
     }
 
-    private Specification<ClientEntity> getClientiNonEliminati() {
+    private Specification<Cliente> getClientiNonEliminati() {
         return ((root, query, builder) -> builder.isFalse(root.get("eliminato")));
     }
 }

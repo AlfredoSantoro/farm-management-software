@@ -8,7 +8,7 @@ import lombok.Setter;
 @Table(name = "ANIMALE", schema = "certini")
 @Getter
 @Setter
-public class AnimalEntity {
+public class Animale {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;

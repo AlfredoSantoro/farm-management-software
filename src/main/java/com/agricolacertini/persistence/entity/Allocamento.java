@@ -19,7 +19,7 @@ public class Allocamento {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "animale_id", nullable = false)
-    private AnimalEntity animale;
+    private Animale animale;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_locale", nullable = false)
@@ -27,7 +27,7 @@ public class Allocamento {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_fornitore", nullable = false)
-    private SupplierEntity fornitore;
+    private Fornitore fornitore;
 
     @Column(name = "quantita_allocata", nullable = false)
     private Integer quantita;

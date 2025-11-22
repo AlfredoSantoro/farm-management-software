@@ -3,7 +3,7 @@ package com.agricolacertini.business.mapper;
 import com.agricolacertini.application.model.dto.client.CreateDtoClient;
 import com.agricolacertini.application.model.dto.client.SearchClientsDto;
 import com.agricolacertini.application.model.dto.client.UpdateDtoClient;
-import com.agricolacertini.persistence.entity.ClientEntity;
+import com.agricolacertini.persistence.entity.Cliente;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -19,10 +19,10 @@ import org.mapstruct.MappingTarget;
  * in a Spring application context.
  */
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR)
-public interface ClientMapper {
+public interface ClienteMapper {
 
     /**
-     * Maps a {@link CreateDtoClient} data transfer object to a {@link ClientEntity} domain entity.
+     * Maps a {@link CreateDtoClient} data transfer object to a {@link Cliente} domain entity.
      * This method facilitates the conversion of client-related data from the DTO layer
      * to the entity layer for persistence or other operations.
      *
@@ -31,7 +31,7 @@ public interface ClientMapper {
      * @return a {@code ClientEntity} object representing the mapped client information
      *         from the provided {@code CreateDtoClient}.
      */
-    ClientEntity clientDtoToClientEntity(CreateDtoClient createClientDto);
+    Cliente clientDtoToClientEntity(CreateDtoClient createClientDto);
     /**
      * Updates the fields of an existing {@code ClientEntity} using data from the provided
      * {@code UpdateDtoClient}. This method is designed for partial or full updates
@@ -39,20 +39,20 @@ public interface ClientMapper {
      * the corresponding fields in the target entity, preserving existing data for
      * fields not specified in the DTO.
      *
-     * @param clientEntityToBeUpdated the target {@code ClientEntity} to update
+     * @param clienteToBeUpdated the target {@code ClientEntity} to update
      * @param createClientDto the {@code UpdateDtoClient} containing the updated data
      * @return the updated {@code ClientEntity} after the mapping process
      */
-    ClientEntity updateClient(@MappingTarget ClientEntity clientEntityToBeUpdated, UpdateDtoClient createClientDto);
+    Cliente updateClient(@MappingTarget Cliente clienteToBeUpdated, UpdateDtoClient createClientDto);
     /**
      * Converts a {@code ClientEntity} to a {@code SearchClientsDto}.
      * This method maps the relevant fields from a {@code ClientEntity} object
      * to create a {@code SearchClientsDto} representation for client search results.
      *
-     * @param clientEntity the {@code ClientEntity} to be converted
+     * @param cliente the {@code ClientEntity} to be converted
      *                     containing the client information from the database
      * @return a {@code SearchClientsDto} containing the mapped client data
      *         including id, nome, cognome, and indirizzo
      */
-    SearchClientsDto clientToSearchClientsDto(ClientEntity clientEntity);
+    SearchClientsDto clientToSearchClientsDto(Cliente cliente);
 }

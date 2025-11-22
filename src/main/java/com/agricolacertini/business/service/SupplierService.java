@@ -6,11 +6,10 @@ import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
 import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.business.exception.CertiniInvalidCodProvenienzaException;
 import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
-import com.agricolacertini.business.mapper.SupplierMapper;
-import com.agricolacertini.persistence.entity.SupplierEntity;
-import com.agricolacertini.persistence.repository.SupplierRepository;
+import com.agricolacertini.business.mapper.FornitoreMapper;
+import com.agricolacertini.persistence.entity.Fornitore;
+import com.agricolacertini.persistence.repository.FornitoreRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -27,8 +26,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class SupplierService {
 
-    private final SupplierRepository supplierRepository;
-    private final SupplierMapper supplierMapper;
+    private final FornitoreRepository fornitoreRepository;
+    private final FornitoreMapper fornitoreMapper;
     private static final String SUPPLIER_NOT_FOUND_MESSAGE = "supplier with codice provenienza %s not found";
 
     /**
@@ -38,8 +37,8 @@ public class SupplierService {
      * @return an Optional containing the SupplierEntity if found, or an empty Optional if not found.
      */
     @Transactional(readOnly = true)
-    public Optional<SupplierEntity> findById(Long id) {
-        return this.supplierRepository.findById(id);
+    public Optional<Fornitore> findById(Long id) {
+        return this.fornitoreRepository.findById(id);
     }
 
     /**
@@ -53,7 +52,7 @@ public class SupplierService {
     @Transactional(readOnly = true)
     public SupplierResponse findAll(Integer pageNumber,
                                     Integer pageSize) {
-        Page<SupplierEntity> page = this.supplierRepository.findAll(PageRequest.of(pageNumber, pageSize));
+        Page<Fornitore> page = this.fornitoreRepository.findAll(PageRequest.of(pageNumber, pageSize));
         return SupplierResponse
                 .builder()
                 .supplierEntities(page.toList())
@@ -76,12 +75,12 @@ public class SupplierService {
      * @throws CertiniInvalidCodProvenienzaException if the codice provenienza is invalid
      */
     @Transactional
-    public SupplierEntity createSupplier(SupplierDto supplierDto) throws CertiniInvalidCodProvenienzaException {
+    public Fornitore createSupplier(SupplierDto supplierDto) throws CertiniInvalidCodProvenienzaException {
         if (!isCodeProvValid()) {
             throw new CertiniInvalidCodProvenienzaException("invalid codice provenienza");
         }
-        SupplierEntity supplierEntity = supplierMapper.supplierDtoToSupplierEntity(supplierDto);
-        return this.supplierRepository.save(supplierEntity);
+        Fornitore fornitore = fornitoreMapper.supplierDtoToSupplierEntity(supplierDto);
+        return this.fornitoreRepository.save(fornitore);
     }
 
     /**
@@ -95,11 +94,11 @@ public class SupplierService {
      * @throws CertiniSupplierNotFoundException if a supplier with the specified codice provenienza is not found
      */
     @Transactional
-    public SupplierEntity updateSupplier(UpdateSupplierDto updateSupplierDto) throws CertiniSupplierNotFoundException {
-        return this.supplierRepository.findById(updateSupplierDto.getId())
+    public Fornitore updateSupplier(UpdateSupplierDto updateSupplierDto) throws CertiniSupplierNotFoundException {
+        return this.fornitoreRepository.findById(updateSupplierDto.getId())
                 .map(supplierFromDb -> {
-                    SupplierEntity supplierToBeUpdated = supplierMapper.updateSupplier(supplierFromDb, updateSupplierDto);
-                    return this.supplierRepository.save(supplierToBeUpdated);
+                    Fornitore supplierToBeUpdated = fornitoreMapper.updateSupplier(supplierFromDb, updateSupplierDto);
+                    return this.fornitoreRepository.save(supplierToBeUpdated);
                 })
                 .orElseThrow(() -> new CertiniSupplierNotFoundException(
                         String.format(SUPPLIER_NOT_FOUND_MESSAGE, updateSupplierDto.getCodiceProvenienza())

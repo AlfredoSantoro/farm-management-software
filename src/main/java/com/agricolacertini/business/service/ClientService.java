@@ -7,11 +7,11 @@ import com.agricolacertini.application.model.dto.client.SearchData;
 import com.agricolacertini.application.model.dto.client.UpdateDtoClient;
 import com.agricolacertini.business.exception.CertiniClientNotFoundException;
 import com.agricolacertini.business.exception.CertiniInvalidFiscalCodeException;
-import com.agricolacertini.business.mapper.ClientMapper;
+import com.agricolacertini.business.mapper.ClienteMapper;
 import com.agricolacertini.business.specification.ClientSpecification;
 import com.agricolacertini.business.util.FiscalCodeValidator;
-import com.agricolacertini.persistence.entity.ClientEntity;
-import com.agricolacertini.persistence.repository.ClientRepository;
+import com.agricolacertini.persistence.entity.Cliente;
+import com.agricolacertini.persistence.repository.ClienteRepository;
 import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,8 +25,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ClientService {
 
-    private final ClientRepository clientRepository;
-    private final ClientMapper clientMapper;
+    private final ClienteRepository clienteRepository;
+    private final ClienteMapper clienteMapper;
     private final ClientSpecification clientSpecification;
     private static final String CLIENT_NOT_FOUND_MESSAGE = "client with id %d not found";
 
@@ -40,10 +40,10 @@ public class ClientService {
      */
     @Transactional
     public void markAsDeleted(Long userId) throws CertiniClientNotFoundException {
-        clientRepository.findByIdAndEliminatoFalse(userId)
+        clienteRepository.findByIdAndEliminatoFalse(userId)
                 .map(client -> {
                     client.setEliminato(true);
-                    return clientRepository.save(client);
+                    return clienteRepository.save(client);
                 })
                 .orElseThrow(() -> new CertiniClientNotFoundException(
                         String.format(CLIENT_NOT_FOUND_MESSAGE, userId)
@@ -57,8 +57,8 @@ public class ClientService {
      *         otherwise an empty {@code Optional}
      */
     @Transactional(readOnly = true)
-    public Optional<ClientEntity> findById(Long id) {
-        return this.clientRepository.findByIdAndEliminatoFalse(id);
+    public Optional<Cliente> findById(Long id) {
+        return this.clienteRepository.findByIdAndEliminatoFalse(id);
     }
     /**
      * Retrieves a paginated and filtered list of clients based on the specified search criteria.
@@ -70,7 +70,7 @@ public class ClientService {
      */
     @Transactional(readOnly = true)
     public SearchClientResponse findAll(PageInfo pageInfo, SearchData searchData) {
-        Page<ClientEntity> page = this.clientRepository
+        Page<Cliente> page = this.clienteRepository
                 .findAll(this.clientSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),
                         PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()));
         PageInfo pageInfoResponse = PageInfo
@@ -84,7 +84,7 @@ public class ClientService {
                 .builder()
                 .searchClientsDtoList(page
                         .stream()
-                        .map(this.clientMapper::clientToSearchClientsDto)
+                        .map(this.clienteMapper::clientToSearchClientsDto)
                         .toList())
                 .pageInfo(pageInfoResponse).build();
     }
@@ -98,12 +98,12 @@ public class ClientService {
      * @throws IllegalArgumentException          if the client DTO is null
      */
     @Transactional
-    public ClientEntity save(CreateDtoClient clientDto) throws CertiniInvalidFiscalCodeException {
+    public Cliente save(CreateDtoClient clientDto) throws CertiniInvalidFiscalCodeException {
         validateInput(clientDto);
         validateFiscalCode(clientDto.getCodiceFiscale());
 
-        ClientEntity clientEntity = clientMapper.clientDtoToClientEntity(clientDto);
-        return clientRepository.save(clientEntity);
+        Cliente cliente = clienteMapper.clientDtoToClientEntity(clientDto);
+        return clienteRepository.save(cliente);
     }
     /**
      * Updates an existing client in the database using the provided data transfer object (DTO).
@@ -115,11 +115,11 @@ public class ClientService {
      * @throws CertiniClientNotFoundException if no client with the specified ID exists or if the client is marked as deleted
      */
     @Transactional
-    public ClientEntity updateClient(UpdateDtoClient clientDto) throws CertiniClientNotFoundException  {
-        return clientRepository.findByIdAndEliminatoFalse(clientDto.getId())
+    public Cliente updateClient(UpdateDtoClient clientDto) throws CertiniClientNotFoundException  {
+        return clienteRepository.findByIdAndEliminatoFalse(clientDto.getId())
                 .map(clientEntityFromDB -> {
-                    ClientEntity clientEntityToBeUpdated = clientMapper.updateClient(clientEntityFromDB, clientDto);
-                    return clientRepository.save(clientEntityToBeUpdated);
+                    Cliente clienteToBeUpdated = clienteMapper.updateClient(clientEntityFromDB, clientDto);
+                    return clienteRepository.save(clienteToBeUpdated);
                 })
                 .orElseThrow(() -> new CertiniClientNotFoundException(
                         String.format(CLIENT_NOT_FOUND_MESSAGE, clientDto.getId())

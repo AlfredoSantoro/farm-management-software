@@ -10,7 +10,7 @@ import java.util.Objects;
 @Table(name = "FORNITORE", schema = "certini")
 @Getter
 @Setter
-public class SupplierEntity {
+public class Fornitore {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -22,12 +22,12 @@ public class SupplierEntity {
     private String telefono;
     private String indirizzo;
 
-    public SupplierEntity() {}
+    public Fornitore() {}
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        SupplierEntity that = (SupplierEntity) o;
+        Fornitore that = (Fornitore) o;
         return Objects.equals(id, that.id);
     }
 

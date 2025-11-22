@@ -6,7 +6,7 @@ import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.business.exception.CertiniInvalidCodProvenienzaException;
 import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
 import com.agricolacertini.business.service.SupplierService;
-import com.agricolacertini.persistence.entity.SupplierEntity;
+import com.agricolacertini.persistence.entity.Fornitore;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,12 +21,12 @@ import java.util.Optional;
  */
 @RestController
 @RequestMapping("/suppliers")
-public class SupplierRestController extends BaseRestController {
+public class FornitoreRestController extends BaseRestController {
 
     private final SupplierService supplierService;
 
     @Autowired
-    public SupplierRestController(SupplierService supplierService) {
+    public FornitoreRestController(SupplierService supplierService) {
         this.supplierService = supplierService;
     }
 
@@ -38,8 +38,8 @@ public class SupplierRestController extends BaseRestController {
      *         a 404 Not Found status if the supplier entity does not exist
      */
     @GetMapping("/{id}")
-    public ResponseEntity<SupplierEntity> findById(@PathVariable("id") Long id) {
-        final Optional<SupplierEntity> supplierEntityOptional = this.supplierService.findById(id);
+    public ResponseEntity<Fornitore> findById(@PathVariable("id") Long id) {
+        final Optional<Fornitore> supplierEntityOptional = this.supplierService.findById(id);
         return supplierEntityOptional.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -66,11 +66,11 @@ public class SupplierRestController extends BaseRestController {
      *
      * @param supplierDto the object containing details of the supplier to be created.
      *        Must be valid and include all required fields.
-     * @return a {@link ResponseEntity} containing the created {@link SupplierEntity}
+     * @return a {@link ResponseEntity} containing the created {@link Fornitore}
      *         with a status of 201 (Created), or an error response if the operation fails.
      */
     @PostMapping
-    public ResponseEntity<SupplierEntity> createSupplier(@RequestBody @Valid SupplierDto supplierDto) {
+    public ResponseEntity<Fornitore> createSupplier(@RequestBody @Valid SupplierDto supplierDto) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(this.supplierService.createSupplier(supplierDto));
         } catch (CertiniInvalidCodProvenienzaException invalidCodProvenienzaException) {
@@ -89,9 +89,9 @@ public class SupplierRestController extends BaseRestController {
      *         supplier was successfully updated, or an HTTP 404 Not Found status if the supplier does not exist
      */
     @PutMapping
-    public ResponseEntity<SupplierEntity> updateSupplier(@RequestBody @Valid UpdateSupplierDto supplierDto) {
+    public ResponseEntity<Fornitore> updateSupplier(@RequestBody @Valid UpdateSupplierDto supplierDto) {
         try {
-            SupplierEntity updatedSupplier = this.supplierService.updateSupplier(supplierDto);
+            Fornitore updatedSupplier = this.supplierService.updateSupplier(supplierDto);
             return ResponseEntity.ok(updatedSupplier);
         } catch (CertiniSupplierNotFoundException invalidCodProvenienzaException) {
             return ResponseEntity.notFound().build();
@@ -105,7 +105,7 @@ public class SupplierRestController extends BaseRestController {
      * @param invalidCodProvenienzaException the exception that contains the details about the invalid "codProvenienza".
      * @return a {@code ResponseEntity} with a bad request status and an error message in the headers.
      */
-    private ResponseEntity<SupplierEntity> handleInvalidCodProvenienza(CertiniInvalidCodProvenienzaException invalidCodProvenienzaException) {
+    private ResponseEntity<Fornitore> handleInvalidCodProvenienza(CertiniInvalidCodProvenienzaException invalidCodProvenienzaException) {
         return ResponseEntity
                 .badRequest()
                 .header("X-Error-Message", invalidCodProvenienzaException.getMessage())

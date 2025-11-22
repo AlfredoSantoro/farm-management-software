@@ -2,7 +2,7 @@ package com.agricolacertini.business.mapper;
 
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
-import com.agricolacertini.persistence.entity.SupplierEntity;
+import com.agricolacertini.persistence.entity.Fornitore;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -16,7 +16,7 @@ import org.mapstruct.MappingTarget;
  * properly managed within a Spring application context.
  */
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR)
-public interface SupplierMapper {
+public interface FornitoreMapper {
 
     /**
      * Maps a {@code SupplierDto} to a {@code SupplierEntity}.
@@ -30,17 +30,17 @@ public interface SupplierMapper {
      * @return a {@code SupplierEntity} object representing the mapped data
      *         from the provided {@code SupplierDto}.
      */
-    SupplierEntity supplierDtoToSupplierEntity(SupplierDto supplierDto);
+    Fornitore supplierDtoToSupplierEntity(SupplierDto supplierDto);
     /**
      * Updates the specified {@code SupplierEntity} with the details provided in the {@code SupplierDto}.
      * This method merges data from the {@code SupplierDto} into the target {@code SupplierEntity},
      * enabling partial or complete updates. Fields from the DTO will override corresponding fields
      * in the entity, preserving other existing data.
      *
-     * @param supplierEntityToBeUpdated the target {@code SupplierEntity} to be updated
+     * @param fornitoreToBeUpdated the target {@code SupplierEntity} to be updated
      * @param supplierDto the source {@code SupplierDto} containing the updated data
      * @return the updated {@code SupplierEntity} after applying the changes from the {@code SupplierDto}
      */
-    SupplierEntity updateSupplier(@MappingTarget SupplierEntity supplierEntityToBeUpdated, UpdateSupplierDto supplierDto);
+    Fornitore updateSupplier(@MappingTarget Fornitore fornitoreToBeUpdated, UpdateSupplierDto supplierDto);
 
 }

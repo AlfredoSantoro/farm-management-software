@@ -4,9 +4,9 @@ import com.agricolacertini.application.model.dto.AllocamentoDTO;
 import com.agricolacertini.business.mapper.AllocamentoMapper;
 import com.agricolacertini.persistence.entity.Allocamento;
 import com.agricolacertini.persistence.repository.AllocamentoRepository;
-import com.agricolacertini.persistence.repository.AnimalRepository;
+import com.agricolacertini.persistence.repository.AnimaleRepository;
 import com.agricolacertini.persistence.repository.LocaleRepository;
-import com.agricolacertini.persistence.repository.SupplierRepository;
+import com.agricolacertini.persistence.repository.FornitoreRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,9 +20,9 @@ public class AllocamentoService {
 
     private final AllocamentoRepository allocamentoRepository;
     // Iniettiamo i repository per le validazioni
-    private final SupplierRepository fornitoreRepository;
+    private final FornitoreRepository fornitoreRepository;
     private final LocaleRepository localeRepository;
-    private final AnimalRepository animaleRepository;
+    private final AnimaleRepository animaleRepository;
     private final AllocamentoMapper mapper;
 
     @Transactional(readOnly = true)
