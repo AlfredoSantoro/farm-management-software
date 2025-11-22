@@ -9,6 +9,7 @@ import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
 import com.agricolacertini.business.mapper.SupplierMapper;
 import com.agricolacertini.persistence.entity.SupplierEntity;
 import com.agricolacertini.persistence.repository.SupplierRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,20 +24,12 @@ import java.util.Optional;
  * with support for pagination and validation of supplier data.
  */
 @Service
-@Transactional
+@RequiredArgsConstructor
 public class SupplierService {
 
     private final SupplierRepository supplierRepository;
     private final SupplierMapper supplierMapper;
     private static final String SUPPLIER_NOT_FOUND_MESSAGE = "supplier with codice provenienza %s not found";
-
-
-    @Autowired
-    public SupplierService(SupplierRepository supplierRepository,
-                           SupplierMapper supplierMapper) {
-        this.supplierRepository = supplierRepository;
-        this.supplierMapper = supplierMapper;
-    }
 
     /**
      * Finds a SupplierEntity by its unique id.
@@ -44,6 +37,7 @@ public class SupplierService {
      * @param id of the supplier to be retrieved, must not be null.
      * @return an Optional containing the SupplierEntity if found, or an empty Optional if not found.
      */
+    @Transactional(readOnly = true)
     public Optional<SupplierEntity> findById(Long id) {
         return this.supplierRepository.findById(id);
     }
@@ -56,6 +50,7 @@ public class SupplierService {
      * @return a {@code SupplierResponse} object containing the list of supplier entities
      *         and page information such as total pages, total elements, page number, and page size
      */
+    @Transactional(readOnly = true)
     public SupplierResponse findAll(Integer pageNumber,
                                     Integer pageSize) {
         Page<SupplierEntity> page = this.supplierRepository.findAll(PageRequest.of(pageNumber, pageSize));
@@ -80,6 +75,7 @@ public class SupplierService {
      * @return the created SupplierEntity object after persistence
      * @throws CertiniInvalidCodProvenienzaException if the codice provenienza is invalid
      */
+    @Transactional
     public SupplierEntity createSupplier(SupplierDto supplierDto) throws CertiniInvalidCodProvenienzaException {
         if (!isCodeProvValid()) {
             throw new CertiniInvalidCodProvenienzaException("invalid codice provenienza");
@@ -98,6 +94,7 @@ public class SupplierService {
      * @return the updated SupplierEntity after it is saved in the database
      * @throws CertiniSupplierNotFoundException if a supplier with the specified codice provenienza is not found
      */
+    @Transactional
     public SupplierEntity updateSupplier(UpdateSupplierDto updateSupplierDto) throws CertiniSupplierNotFoundException {
         return this.supplierRepository.findById(updateSupplierDto.getId())
                 .map(supplierFromDb -> {
