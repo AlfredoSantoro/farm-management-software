@@ -22,7 +22,7 @@ public class ClientEntity {
     private String cognome;
     @Column(name = "CELLULARE", nullable = false)
     private String cellulare;
-    @Column(name = "CF", unique = true)
+    @Column(name = "CODICE_FISCALE", unique = true)
     private String codiceFiscale;
     @Column(name = "INDIRIZZO", nullable = false)
     private String indirizzo;

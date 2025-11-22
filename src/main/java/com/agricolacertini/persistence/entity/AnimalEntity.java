@@ -12,10 +12,7 @@ public class AnimalEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-    @Column(name = "NOME_RAZZA")
-    private String nomeRazza;
+    private String razza;
     private String colore;
     private String note;
-
-
 }
