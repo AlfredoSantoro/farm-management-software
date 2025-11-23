@@ -1,6 +1,7 @@
 package com.agricolacertini.application.rest;
 
 import com.agricolacertini.application.model.dto.AllocamentoDTO;
+import com.agricolacertini.application.model.dto.LocaleDashboardDTO;
 import com.agricolacertini.business.service.AllocamentoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,11 @@ public class AllocamentoRestController extends BaseRestController {
         return ResponseEntity.ok(this.service.findAll());
     }
 
+    @GetMapping("/dashboard")
+    public ResponseEntity<List<LocaleDashboardDTO>> getDashboardData() {
+        return ResponseEntity.ok(service.getDashboardData());
+    }
+
     // 2. GET BY ID
     @GetMapping("/{id}")
     public ResponseEntity<AllocamentoDTO> getById(@PathVariable Long id) {
@@ -38,12 +44,5 @@ public class AllocamentoRestController extends BaseRestController {
     @PutMapping("/{id}")
     public ResponseEntity<AllocamentoDTO> update(@PathVariable Long id, @RequestBody AllocamentoDTO dto) {
         return ResponseEntity.ok(this.service.update(id, dto));
-    }
-
-    // Opzionale: DELETE
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        this.service.delete(id);
-        return ResponseEntity.noContent().build();
     }
 }

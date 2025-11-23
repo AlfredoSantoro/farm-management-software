@@ -1,8 +1,10 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.dto.AllocamentoDTO;
+import com.agricolacertini.application.model.dto.LocaleDashboardDTO;
 import com.agricolacertini.business.mapper.AllocamentoMapper;
 import com.agricolacertini.persistence.entity.Allocamento;
+import com.agricolacertini.persistence.entity.Locale;
 import com.agricolacertini.persistence.repository.AllocamentoRepository;
 import com.agricolacertini.persistence.repository.AnimaleRepository;
 import com.agricolacertini.persistence.repository.LocaleRepository;
@@ -11,7 +13,10 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +35,45 @@ public class AllocamentoService {
         return allocamentoRepository.findAll().stream()
                 .map(mapper::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<LocaleDashboardDTO> getDashboardData() {
+        // 1. Recuperiamo tutto con una sola query ottimizzata
+        List<Allocamento> allEntities = allocamentoRepository.findAllWithAssociations();
+
+        // 2. Raggruppiamo per Locale (Entità Locale intera come chiave)
+        Map<Locale, List<Allocamento>> groupedMap = allEntities.stream()
+                .collect(Collectors.groupingBy(Allocamento::getLocale));
+
+        // 3. Trasformiamo la Mappa in una Lista di DTO Dashboard
+        List<LocaleDashboardDTO> dashboardList = new ArrayList<>();
+
+        groupedMap.forEach((locale, listaAllocazioni) -> {
+            // Convertiamo la lista di entità in lista di DTO
+            List<AllocamentoDTO> dtos = listaAllocazioni.stream()
+                    .map(mapper::toDTO)
+                    .collect(Collectors.toList());
+
+            // Calcoliamo il totale per questo locale
+            int tot = dtos.stream()
+                    .mapToInt(d -> d.getQuantita() != null ? d.getQuantita() : 0)
+                    .sum();
+
+            // Creiamo l'oggetto Dashboard
+            LocaleDashboardDTO dashboardDTO = new LocaleDashboardDTO(
+                    locale.getId(),
+                    locale.getNome(),
+                    tot,
+                    dtos
+            );
+
+            dashboardList.add(dashboardDTO);
+        });
+
+        dashboardList.sort((a, b) -> a.getNomeLocale().compareToIgnoreCase(b.getNomeLocale()));
+
+        return dashboardList;
     }
 
     @Transactional(readOnly = true)
