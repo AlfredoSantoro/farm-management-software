@@ -16,7 +16,7 @@ public class Fattura {
     @ManyToOne
     @MapsId("idRazza")
     @JoinColumn(name = "id_animal")
-    private Animale animal;
+    private TipoAnimale animal;
 
     @ManyToOne
     @MapsId("idSupplier")

@@ -10,7 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 public class LocaleDashboardDTO {
     private Long localeId;
-    private String nomeLocale;
+    private String locale;
     private Integer totaleAnimali; // Somma calcolata dal BE
-    private List<AllocamentoDTO> allocazioni; // La lista degli animali in questo locale
+    private List<LottoDTO> lotti; // La lista degli animali in questo locale
 }

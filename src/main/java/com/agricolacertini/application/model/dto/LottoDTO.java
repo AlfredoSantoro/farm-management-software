@@ -5,15 +5,15 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-public class AllocamentoDTO {
+public class LottoDTO {
     private Long id;
-    private Long animaleId;
-    private String nomeRazza; // Per visualizzazione
+    private Long tipoAnimaleId;
+    private String razza; // Per visualizzazione
     private Long localeId;
-    private String nomeLocale; // Per visualizzazione
+    private String locale; // Per visualizzazione
     private Long fornitoreId;
     private String codiceProvenienza; // Per visualizzazione
     private LocalDate dataDiNascita;
     private Integer quantita;
-    private BigDecimal prezzo;
+    private BigDecimal prezzoUnitario;
 }

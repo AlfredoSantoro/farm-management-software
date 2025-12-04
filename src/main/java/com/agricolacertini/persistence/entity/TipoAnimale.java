@@ -5,10 +5,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "ANIMALE", schema = "certini")
+@Table(name = "TIPO_ANIMALE", schema = "certini")
 @Getter
 @Setter
-public class Animale {
+public class TipoAnimale {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;

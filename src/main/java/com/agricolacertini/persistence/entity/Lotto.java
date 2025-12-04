@@ -6,9 +6,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "allocamento_animali")
 @Data
-public class Allocamento {
+public class Lotto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,8 +17,8 @@ public class Allocamento {
     private LocalDate dataDiNascita;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "animale_id", nullable = false)
-    private Animale animale;
+    @JoinColumn(name = "id_tipo_animale", nullable = false)
+    private TipoAnimale tipoAnimale;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_locale", nullable = false)
@@ -29,15 +28,15 @@ public class Allocamento {
     @JoinColumn(name = "id_fornitore", nullable = false)
     private Fornitore fornitore;
 
-    @Column(name = "quantita_allocata", nullable = false)
-    private Integer quantita;
+    @Column(name = "quantita_iniziale", nullable = false)
+    private Integer quannitaIniziale;
 
-    @Column(name = "prezzo_fisso")
-    private BigDecimal prezzo;
+    @Column(name = "quantita_corrente", nullable = false)
+    private Integer quantitaCorrente;
+
+    @Column(name = "prezzo_unitario")
+    private BigDecimal prezzoUnitario;
 
     @Column(name = "numero_morti")
     private Integer numeroMorti = 0;
-
-    @Column(name = "attivo")
-    private Boolean attivo = true;
 }
