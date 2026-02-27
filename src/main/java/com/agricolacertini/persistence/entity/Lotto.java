@@ -13,9 +13,6 @@ public class Lotto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Surrogate key per semplicità
 
-    @Column(name = "data_di_nascita", nullable = false)
-    private LocalDate dataDiNascita;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_animale", nullable = false)
     private Animale animale;
@@ -27,6 +24,9 @@ public class Lotto {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_fornitore", nullable = false)
     private Fornitore fornitore;
+
+    @Column(name = "data_di_nascita", nullable = false)
+    private LocalDate dataDiNascita;
 
     @Column(name = "quantita_iniziale", nullable = false)
     private Integer quantitaIniziale;

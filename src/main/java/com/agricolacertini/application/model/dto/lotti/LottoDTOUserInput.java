@@ -1,18 +1,19 @@
 package com.agricolacertini.application.model.dto.lotti;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-public class LottoDTO {
-    private Long id;
+@AllArgsConstructor
+@NoArgsConstructor
+public class LottoDTOUserInput {
     private Long animaleId;
-    private String razza; // Per visualizzazione
     private Long localeId;
-    private String locale; // Per visualizzazione
     private Long fornitoreId;
-    private String codiceProvenienza; // Per visualizzazione
     private LocalDate dataDiNascita;
     private Integer quantitaIniziale;
     private Integer quantitaCorrente;

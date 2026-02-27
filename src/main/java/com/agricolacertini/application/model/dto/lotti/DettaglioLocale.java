@@ -13,5 +13,5 @@ public class DettaglioLocale {
     private String locale;
     private Integer totaleAnimali;
     private Integer quantitaIniziale;
-    private List<LottoDTO> lotti; // La lista degli animali in questo locale
+    private List<LottoDTODashboard> lotti; // La lista degli animali in questo locale
 }

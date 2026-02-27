@@ -1,9 +1,6 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.dto.lotti.DashboardLocaliDto;
-import com.agricolacertini.application.model.dto.lotti.LottoDTO;
-import com.agricolacertini.application.model.dto.lotti.DettaglioLocale;
-import com.agricolacertini.application.model.dto.lotti.LottoDTOUpdate;
+import com.agricolacertini.application.model.dto.lotti.*;
 import com.agricolacertini.business.mapper.LottoMapper;
 import com.agricolacertini.persistence.entity.Lotto;
 import com.agricolacertini.persistence.entity.Locale;
@@ -33,7 +30,7 @@ public class LottoService {
     private final LottoMapper mapper;
 
     @Transactional(readOnly = true)
-    public List<LottoDTO> findAll() {
+    public List<LottoDTODashboard> findAll() {
         return lottoRepository.findAll().stream()
                 .map(mapper::toDTO)
                 .collect(Collectors.toList());
@@ -58,19 +55,19 @@ public class LottoService {
         groupedMap.forEach((locale, lotti) -> {
 
             // Convertiamo la lista di entità in lista di DTO
-            List<LottoDTO> lottiDtoList = lotti.stream()
+            List<LottoDTODashboard> lottoDTODashboards = lotti.stream()
                     .map(mapper::toDTO)
                     .collect(Collectors.toList());
 
-            int totaleAnimaliCorrenti = lottiDtoList.stream()
+            int totaleAnimaliCorrenti = lottoDTODashboards.stream()
                     .mapToInt(d -> d.getQuantitaCorrente() != null ? d.getQuantitaCorrente() : 0)
                     .sum();
 
-            int quantitaInizialeTot = lottiDtoList.stream()
+            int quantitaInizialeTot = lottoDTODashboards.stream()
                     .mapToInt(d -> d.getQuantitaIniziale() != null ? d.getQuantitaIniziale() : 0)
                     .sum();
 
-            int totaleAnimaliMorti = lottiDtoList.stream()
+            int totaleAnimaliMorti = lottoDTODashboards.stream()
                     .mapToInt(d -> d.getNumeroMorti() != null ? d.getNumeroMorti() : 0)
                     .sum();
 
@@ -80,7 +77,7 @@ public class LottoService {
                     locale.getNome(),
                     totaleAnimaliCorrenti,
                     quantitaInizialeTot,
-                    lottiDtoList
+                    lottoDTODashboards
             );
 
             dashboardLocaliDto.setAnimaliViviTotali(dashboardLocaliDto.getAnimaliViviTotali() + totaleAnimaliCorrenti);
@@ -98,30 +95,38 @@ public class LottoService {
     }
 
     @Transactional(readOnly = true)
-    public LottoDTO findById(Long id) {
+    public LottoDTODashboard findById(Long id) {
         Lotto lotto = lottoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lotto non trovato #" + id));
         return mapper.toDTO(lotto);
     }
 
     @Transactional
-    public LottoDTO create(LottoDTO lottoDTO) {
+    public void create(LottoDTOUserInput lottoDTO) {
         // 1. Validazione preliminare: gli ID esterni devono esistere
         validaEsistenzaRelazioni(lottoDTO.getFornitoreId(), lottoDTO.getLocaleId(), lottoDTO.getAnimaleId());
 
-        Lotto lottoEntity = mapper.toEntity(lottoDTO);
+        Lotto lottoEntity = mapper.toEntity(LottoDtoMapperInput
+                .builder()
+                        .dataDiNascita(lottoDTO.getDataDiNascita())
+                        .quantitaIniziale(lottoDTO.getQuantitaIniziale())
+                        .quantitaCorrente(lottoDTO.getQuantitaCorrente())
+                        .numeroMorti(lottoDTO.getNumeroMorti())
+                        .prezzoUnitario(lottoDTO.getPrezzoUnitario())
+                .build());
+
         lottoEntity.setId(null);
+
 
         // 2. Impostiamo le associazioni usando getReferenceById (che è più efficiente di findById perché non carica l'entità completa in memoria, ma solo un proxy)
         lottoEntity.setFornitore(this.fornitoreRepository.getReferenceById(lottoDTO.getFornitoreId()));
         lottoEntity.setAnimale(this.animaleRepository.getReferenceById(lottoDTO.getAnimaleId()));
         lottoEntity.setLocale(this.localeRepository.getReferenceById(lottoDTO.getLocaleId()));
-        Lotto lottoEntitySaved = lottoRepository.save(lottoEntity);
-        return mapper.toDTO(lottoEntitySaved);
+        lottoRepository.save(lottoEntity);
     }
 
     @Transactional
-    public LottoDTO update(Long idLotto, LottoDTOUpdate lottoDTOUpdate) {
+    public void update(Long idLotto, LottoDTOUserUpdate lottoDTOUpdate) {
         if (!lottoRepository.existsById(idLotto)) {
             throw new EntityNotFoundException("Impossibile aggiornare. Lotto non trovato #" + idLotto);
         }
@@ -139,8 +144,7 @@ public class LottoService {
         lottoToUpdate.setAnimale(this.animaleRepository.getReferenceById(lottoDTOUpdate.getAnimaleId()));
         lottoToUpdate.setLocale(this.localeRepository.getReferenceById(lottoDTOUpdate.getLocaleId()));
 
-        Lotto lottoEntityUpdated = lottoRepository.save(lottoToUpdate);
-        return mapper.toDTO(lottoEntityUpdated);
+        lottoRepository.save(lottoToUpdate);
     }
 
     /**

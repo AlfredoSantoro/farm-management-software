@@ -1,7 +1,8 @@
 package com.agricolacertini.business.mapper;
 
 
-import com.agricolacertini.application.model.dto.lotti.LottoDTO;
+import com.agricolacertini.application.model.dto.lotti.LottoDTODashboard;
+import com.agricolacertini.application.model.dto.lotti.LottoDtoMapperInput;
 import com.agricolacertini.persistence.entity.Lotto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -15,7 +16,7 @@ public interface LottoMapper {
     @Mapping(source = "fornitore.codiceProvenienza", target = "codiceProvenienza")
     @Mapping(source = "animale.id", target = "animaleId")
     @Mapping(source = "animale.razza", target = "razza")
-    LottoDTO toDTO(Lotto entity);
+    LottoDTODashboard toDTO(Lotto entity);
 
-    Lotto toEntity(LottoDTO dto);
+    Lotto toEntity(LottoDtoMapperInput dto);
 }
