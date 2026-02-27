@@ -10,6 +10,6 @@ import java.util.List;
 @Repository
 public interface LottoRepository extends JpaRepository<Lotto, Long> {
 
-    @Query("SELECT a FROM Lotto a JOIN FETCH a.locale JOIN FETCH a.fornitore JOIN FETCH a.tipoAnimale")
+    @Query("SELECT lotto FROM Lotto lotto JOIN FETCH lotto.locale JOIN FETCH lotto.fornitore JOIN FETCH lotto.animale")
     List<Lotto> findAllWithAssociations();
 }

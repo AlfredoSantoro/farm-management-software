@@ -17,8 +17,8 @@ public class Lotto {
     private LocalDate dataDiNascita;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_tipo_animale", nullable = false)
-    private TipoAnimale tipoAnimale;
+    @JoinColumn(name = "id_animale", nullable = false)
+    private Animale animale;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_locale", nullable = false)
@@ -29,7 +29,7 @@ public class Lotto {
     private Fornitore fornitore;
 
     @Column(name = "quantita_iniziale", nullable = false)
-    private Integer quannitaIniziale;
+    private Integer quantitaIniziale;
 
     @Column(name = "quantita_corrente", nullable = false)
     private Integer quantitaCorrente;

@@ -1,12 +1,14 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.dto.LottoDTO;
-import com.agricolacertini.application.model.dto.LocaleDashboardDTO;
+import com.agricolacertini.application.model.dto.lotti.DashboardLocaliDto;
+import com.agricolacertini.application.model.dto.lotti.LottoDTO;
+import com.agricolacertini.application.model.dto.lotti.DettaglioLocale;
+import com.agricolacertini.application.model.dto.lotti.LottoDTOUpdate;
 import com.agricolacertini.business.mapper.LottoMapper;
 import com.agricolacertini.persistence.entity.Lotto;
 import com.agricolacertini.persistence.entity.Locale;
 import com.agricolacertini.persistence.repository.LottoRepository;
-import com.agricolacertini.persistence.repository.TipoAnimaleRepository;
+import com.agricolacertini.persistence.repository.AnimaleRepository;
 import com.agricolacertini.persistence.repository.LocaleRepository;
 import com.agricolacertini.persistence.repository.FornitoreRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,7 +29,7 @@ public class LottoService {
     // Iniettiamo i repository per le validazioni
     private final FornitoreRepository fornitoreRepository;
     private final LocaleRepository localeRepository;
-    private final TipoAnimaleRepository tipoAnimaleRepository;
+    private final AnimaleRepository animaleRepository;
     private final LottoMapper mapper;
 
     @Transactional(readOnly = true)
@@ -38,7 +40,10 @@ public class LottoService {
     }
 
     @Transactional(readOnly = true)
-    public List<LocaleDashboardDTO> getDashboardData() {
+    public DashboardLocaliDto getDashboardData() {
+
+        final DashboardLocaliDto dashboardLocaliDto = new DashboardLocaliDto();
+
         // 1. Recuperiamo tutto con una sola query ottimizzata
         List<Lotto> allEntities = lottoRepository.findAllWithAssociations();
 
@@ -47,89 +52,116 @@ public class LottoService {
                 .collect(Collectors.groupingBy(Lotto::getLocale));
 
         // 3. Trasformiamo la Mappa in una Lista di DTO Dashboard
-        List<LocaleDashboardDTO> dashboardList = new ArrayList<>();
+        List<DettaglioLocale> dettaglioLocali = new ArrayList<>();
 
-        groupedMap.forEach((locale, listaAllocazioni) -> {
+        // Calcoliamo i dati per locale
+        groupedMap.forEach((locale, lotti) -> {
+
             // Convertiamo la lista di entità in lista di DTO
-            List<LottoDTO> dtos = listaAllocazioni.stream()
+            List<LottoDTO> lottiDtoList = lotti.stream()
                     .map(mapper::toDTO)
                     .collect(Collectors.toList());
 
-            // Calcoliamo il totale per questo locale
-            int tot = dtos.stream()
-                    .mapToInt(d -> d.getQuantita() != null ? d.getQuantita() : 0)
+            int totaleAnimaliCorrenti = lottiDtoList.stream()
+                    .mapToInt(d -> d.getQuantitaCorrente() != null ? d.getQuantitaCorrente() : 0)
                     .sum();
 
-            // Creiamo l'oggetto Dashboard
-            LocaleDashboardDTO dashboardDTO = new LocaleDashboardDTO(
+            int quantitaInizialeTot = lottiDtoList.stream()
+                    .mapToInt(d -> d.getQuantitaIniziale() != null ? d.getQuantitaIniziale() : 0)
+                    .sum();
+
+            int totaleAnimaliMorti = lottiDtoList.stream()
+                    .mapToInt(d -> d.getNumeroMorti() != null ? d.getNumeroMorti() : 0)
+                    .sum();
+
+            // Creiamo l'oggetto DettaglioLocale
+            DettaglioLocale dettaglioLocale = new DettaglioLocale(
                     locale.getId(),
                     locale.getNome(),
-                    tot,
-                    dtos
+                    totaleAnimaliCorrenti,
+                    quantitaInizialeTot,
+                    lottiDtoList
             );
 
-            dashboardList.add(dashboardDTO);
+            dashboardLocaliDto.setAnimaliViviTotali(dashboardLocaliDto.getAnimaliViviTotali() + totaleAnimaliCorrenti);
+            dashboardLocaliDto.setAnimaliMortiTotali(dashboardLocaliDto.getAnimaliMortiTotali() + totaleAnimaliMorti);
+            dashboardLocaliDto.setAnimaliTotali(dashboardLocaliDto.getAnimaliTotali() + quantitaInizialeTot);
+
+            dettaglioLocali.add(dettaglioLocale);
         });
 
-        dashboardList.sort((a, b) -> a.getLocale().compareToIgnoreCase(b.getLocale()));
+        dettaglioLocali.sort((a, b) -> a.getLocale().compareToIgnoreCase(b.getLocale()));
 
-        return dashboardList;
+        dashboardLocaliDto.setDettagliLocali(dettaglioLocali);
+
+        return dashboardLocaliDto;
     }
 
     @Transactional(readOnly = true)
     public LottoDTO findById(Long id) {
         Lotto lotto = lottoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Allocamento non trovato con ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Lotto non trovato #" + id));
         return mapper.toDTO(lotto);
     }
 
-
     @Transactional
-    public LottoDTO create(LottoDTO dto) {
+    public LottoDTO create(LottoDTO lottoDTO) {
         // 1. Validazione preliminare: gli ID esterni devono esistere
-        validaEsistenzaRelazioni(dto);
+        validaEsistenzaRelazioni(lottoDTO.getFornitoreId(), lottoDTO.getLocaleId(), lottoDTO.getAnimaleId());
 
-        Lotto entity = mapper.toEntity(dto);
-        entity.setId(null);
-        Lotto saved = lottoRepository.save(entity);
-        return mapper.toDTO(saved);
+        Lotto lottoEntity = mapper.toEntity(lottoDTO);
+        lottoEntity.setId(null);
+
+        // 2. Impostiamo le associazioni usando getReferenceById (che è più efficiente di findById perché non carica l'entità completa in memoria, ma solo un proxy)
+        lottoEntity.setFornitore(this.fornitoreRepository.getReferenceById(lottoDTO.getFornitoreId()));
+        lottoEntity.setAnimale(this.animaleRepository.getReferenceById(lottoDTO.getAnimaleId()));
+        lottoEntity.setLocale(this.localeRepository.getReferenceById(lottoDTO.getLocaleId()));
+        Lotto lottoEntitySaved = lottoRepository.save(lottoEntity);
+        return mapper.toDTO(lottoEntitySaved);
     }
 
     @Transactional
-    public LottoDTO update(Long id, LottoDTO dto) {
-        if (!lottoRepository.existsById(id)) {
-            throw new EntityNotFoundException("Impossibile aggiornare. Allocamento non trovato con ID: " + id);
+    public LottoDTO update(Long idLotto, LottoDTOUpdate lottoDTOUpdate) {
+        if (!lottoRepository.existsById(idLotto)) {
+            throw new EntityNotFoundException("Impossibile aggiornare. Lotto non trovato #" + idLotto);
         }
 
         // 1. Validazione preliminare anche in update
-        validaEsistenzaRelazioni(dto);
+        validaEsistenzaRelazioni(lottoDTOUpdate.getFornitoreId(), lottoDTOUpdate.getLocaleId(), lottoDTOUpdate.getAnimaleId());
 
-        Lotto entityToUpdate = mapper.toEntity(dto);
-        entityToUpdate.setId(id);
+        Lotto lottoToUpdate = this.lottoRepository.getReferenceById(idLotto);
+        lottoToUpdate.setFornitore(this.fornitoreRepository.getReferenceById(lottoDTOUpdate.getFornitoreId()));
+        lottoToUpdate.setDataDiNascita(lottoDTOUpdate.getDataDiNascita());
+        lottoToUpdate.setQuantitaIniziale(lottoDTOUpdate.getQuantitaIniziale());
+        lottoToUpdate.setQuantitaCorrente(lottoDTOUpdate.getQuantitaCorrente());
+        lottoToUpdate.setNumeroMorti(lottoDTOUpdate.getNumeroMorti());
+        lottoToUpdate.setPrezzoUnitario(lottoDTOUpdate.getPrezzoUnitario());
+        lottoToUpdate.setAnimale(this.animaleRepository.getReferenceById(lottoDTOUpdate.getAnimaleId()));
+        lottoToUpdate.setLocale(this.localeRepository.getReferenceById(lottoDTOUpdate.getLocaleId()));
 
-        Lotto updated = lottoRepository.save(entityToUpdate);
-        return mapper.toDTO(updated);
+        Lotto lottoEntityUpdated = lottoRepository.save(lottoToUpdate);
+        return mapper.toDTO(lottoEntityUpdated);
     }
 
     /**
      * Metodo helper privato per verificare che le FK esistano.
      * Lancia EntityNotFoundException se un ID non è valido.
      */
-    private void validaEsistenzaRelazioni(LottoDTO dto) {
+    private void validaEsistenzaRelazioni(Long fornitoreId, Long localeId, Long animaleId) {
         // Controllo Fornitore
         // È molto efficiente. existsById è velocissima e ritorna solo un booleano, senza caricare in memoria tutto l'oggetto (che sarebbe uno spreco di risorse solo per controllarne l'esistenza).
-        if (dto.getFornitoreId() != null && !fornitoreRepository.existsById(dto.getFornitoreId())) {
-            throw new EntityNotFoundException("Fornitore non trovato con ID: " + dto.getFornitoreId());
+        if (fornitoreId != null && !fornitoreRepository.existsById(fornitoreId)) {
+            throw new EntityNotFoundException("Fornitore non trovato #" + fornitoreId);
         }
 
         // Controllo Locale
-        if (dto.getLocaleId() != null && !localeRepository.existsById(dto.getLocaleId())) {
-            throw new EntityNotFoundException("Locale non trovato con ID: " + dto.getLocaleId());
+        if (localeId != null && !localeRepository.existsById(localeId)) {
+            throw new EntityNotFoundException("Locale non trovato #" + localeId);
         }
 
-        // Controllo Animale (Razza)
-        if (dto.getTipoAnimaleId() != null && !tipoAnimaleRepository.existsById(dto.getTipoAnimaleId())) {
-            throw new EntityNotFoundException("Animale non trovato con ID: " + dto.getTipoAnimaleId());
+        // Controllo Animale
+        if (animaleId != null && !animaleRepository.existsById(animaleId)) {
+            throw new EntityNotFoundException("Animale non trovato #" + animaleId);
         }
     }
 }

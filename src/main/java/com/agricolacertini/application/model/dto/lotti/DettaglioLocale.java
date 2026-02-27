@@ -1,4 +1,4 @@
-package com.agricolacertini.application.model.dto;
+package com.agricolacertini.application.model.dto.lotti;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,9 +8,10 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LocaleDashboardDTO {
+public class DettaglioLocale {
     private Long localeId;
     private String locale;
-    private Integer totaleAnimali; // Somma calcolata dal BE
+    private Integer totaleAnimali;
+    private Integer quantitaIniziale;
     private List<LottoDTO> lotti; // La lista degli animali in questo locale
 }

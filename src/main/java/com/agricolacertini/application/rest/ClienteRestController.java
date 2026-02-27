@@ -11,6 +11,7 @@ import com.agricolacertini.business.service.ClientService;
 import com.agricolacertini.persistence.entity.Cliente;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,11 +25,15 @@ import java.util.Optional;
  * The controller interacts with the {@link ClientService} to perform business logic.
  */
 @RestController
-@RequestMapping("/clients")
-@RequiredArgsConstructor
+@RequestMapping("/clienti")
 public class ClienteRestController extends BaseRestController {
 
     private final ClientService clientService;
+
+    @Autowired
+    public ClienteRestController(ClientService clientService) {
+        this.clientService = clientService;
+    }
 
     /**
      * Retrieves a client entity by its unique identifier.
@@ -52,7 +57,7 @@ public class ClienteRestController extends BaseRestController {
      * @return a {@link ResponseEntity} containing a {@link SearchClientResponse} with the list of matched clients
      *         and pagination details
      */
-    @PostMapping("/search")
+    @PostMapping("/ricerca")
     public ResponseEntity<SearchClientResponse> searchClients(@RequestParam(required = false) Integer pageNumber,
                                            @RequestParam(required = false) Integer pageSize,
                                            @RequestBody SearchData searchData) {

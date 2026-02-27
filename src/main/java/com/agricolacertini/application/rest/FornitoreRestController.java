@@ -20,7 +20,7 @@ import java.util.Optional;
  * Provides APIs for retrieving, creating, and updating Supplier entities.
  */
 @RestController
-@RequestMapping("/suppliers")
+@RequestMapping("/fornitori")
 public class FornitoreRestController extends BaseRestController {
 
     private final SupplierService supplierService;
