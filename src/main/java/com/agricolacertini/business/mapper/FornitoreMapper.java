@@ -1,5 +1,6 @@
 package com.agricolacertini.business.mapper;
 
+import com.agricolacertini.application.model.dto.suppliers.DropdownFornitoreDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
 import com.agricolacertini.persistence.entity.Fornitore;
@@ -42,5 +43,8 @@ public interface FornitoreMapper {
      * @return the updated {@code SupplierEntity} after applying the changes from the {@code SupplierDto}
      */
     Fornitore updateSupplier(@MappingTarget Fornitore fornitoreToBeUpdated, UpdateSupplierDto supplierDto);
+
+
+    DropdownFornitoreDto supplierEntityToDropdownFornitoreDto(Fornitore fornitore);
 
 }

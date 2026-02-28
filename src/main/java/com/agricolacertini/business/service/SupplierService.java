@@ -1,6 +1,7 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.PageInfo;
+import com.agricolacertini.application.model.dto.suppliers.DropdownFornitoreDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
 import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -64,6 +66,13 @@ public class SupplierService {
                         .pageSize(page.getPageable().getPageSize())
                         .build())
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DropdownFornitoreDto> findAll() {
+        return this.fornitoreRepository.findAll().stream()
+                .map(fornitoreMapper::supplierEntityToDropdownFornitoreDto)
+                .toList();
     }
 
     /**

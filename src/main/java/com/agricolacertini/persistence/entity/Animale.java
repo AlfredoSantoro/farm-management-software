@@ -2,12 +2,14 @@ package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "ANIMALE", schema = "certini")
 @Getter
 @Setter
+@NoArgsConstructor
 public class Animale {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -15,4 +17,10 @@ public class Animale {
     private String razza;
     private String colore;
     private String note;
+
+    public Animale(String razza, String colore, String note) {
+        this.razza = razza;
+        this.colore = colore;
+        this.note = note;
+    }
 }

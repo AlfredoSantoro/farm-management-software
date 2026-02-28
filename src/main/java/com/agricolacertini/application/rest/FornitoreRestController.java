@@ -1,5 +1,6 @@
 package com.agricolacertini.application.rest;
 
+import com.agricolacertini.application.model.dto.suppliers.DropdownFornitoreDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
 import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
 import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -51,14 +53,19 @@ public class FornitoreRestController extends BaseRestController {
      * @return a {@code ResponseEntity} containing the {@code SupplierResponse},
      *         which includes the list of suppliers and pagination details
      */
-    @GetMapping
-    public ResponseEntity<SupplierResponse> findAll(@RequestParam(required = false) Integer pageNumber,
+    @GetMapping("/paginated")
+    public ResponseEntity<SupplierResponse> findAllWithPageable(@RequestParam(required = false) Integer pageNumber,
                                                     @RequestParam(required = false) Integer pageSize) {
         SupplierResponse supplierResponse = this.supplierService.findAll(
                 this.getPageNumber(pageNumber),
                 this.getPageSize(pageSize));
 
         return ResponseEntity.ok(supplierResponse);
+    }
+
+    @GetMapping("/dropdown")
+    public ResponseEntity<List<DropdownFornitoreDto>> findAll() {
+        return ResponseEntity.ok(this.supplierService.findAll());
     }
 
     /**
