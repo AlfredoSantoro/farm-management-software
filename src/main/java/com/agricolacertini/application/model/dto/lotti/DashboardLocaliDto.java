@@ -2,16 +2,20 @@ package com.agricolacertini.application.model.dto.lotti;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.util.List;
 
 @Data
 @AllArgsConstructor
-@NoArgsConstructor
 public class DashboardLocaliDto {
     private Integer animaliTotali;
     private Integer animaliViviTotali;
     private Integer animaliMortiTotali;
     private List<DettaglioLocale> dettagliLocali;
+
+    public DashboardLocaliDto() {
+        	this.animaliTotali = 0;
+        	this.animaliViviTotali = 0;
+        	this.animaliMortiTotali = 0;
+        	this.dettagliLocali = List.of();
+    }
 }

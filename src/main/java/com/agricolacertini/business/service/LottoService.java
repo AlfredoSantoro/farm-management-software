@@ -42,7 +42,7 @@ public class LottoService {
         final DashboardLocaliDto dashboardLocaliDto = new DashboardLocaliDto();
 
         // 1. Recuperiamo tutto con una sola query ottimizzata
-        List<Lotto> allEntities = lottoRepository.findAllWithAssociations();
+        List<Lotto> allEntities = this.lottoRepository.findAllWithAssociations();
 
         // 2. Raggruppiamo per Locale (Entità Locale intera come chiave)
         Map<Locale, List<Lotto>> groupedMap = allEntities.stream()
@@ -56,7 +56,7 @@ public class LottoService {
 
             // Convertiamo la lista di entità in lista di DTO
             List<LottoDTODashboard> lottoDTODashboards = lotti.stream()
-                    .map(mapper::toDTO)
+                    .map(this.mapper::toDTO)
                     .collect(Collectors.toList());
 
             int totaleAnimaliCorrenti = lottoDTODashboards.stream()
@@ -96,9 +96,9 @@ public class LottoService {
 
     @Transactional(readOnly = true)
     public LottoDTODashboard findById(Long id) {
-        Lotto lotto = lottoRepository.findById(id)
+        Lotto lotto = this.lottoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lotto non trovato #" + id));
-        return mapper.toDTO(lotto);
+        return this.mapper.toDTO(lotto);
     }
 
     @Transactional
@@ -106,7 +106,7 @@ public class LottoService {
         // 1. Validazione preliminare: gli ID esterni devono esistere
         validaEsistenzaRelazioni(lottoDTO.getFornitoreId(), lottoDTO.getLocaleId(), lottoDTO.getAnimaleId());
 
-        Lotto lottoEntity = mapper.toEntity(LottoDtoMapperInput
+        Lotto lottoEntity = this.mapper.toEntity(LottoDtoMapperInput
                 .builder()
                         .dataDiNascita(lottoDTO.getDataDiNascita())
                         .quantitaIniziale(lottoDTO.getQuantitaIniziale())
@@ -122,12 +122,12 @@ public class LottoService {
         lottoEntity.setFornitore(this.fornitoreRepository.getReferenceById(lottoDTO.getFornitoreId()));
         lottoEntity.setAnimale(this.animaleRepository.getReferenceById(lottoDTO.getAnimaleId()));
         lottoEntity.setLocale(this.localeRepository.getReferenceById(lottoDTO.getLocaleId()));
-        lottoRepository.save(lottoEntity);
+        this.lottoRepository.save(lottoEntity);
     }
 
     @Transactional
     public void update(Long idLotto, LottoDTOUserUpdate lottoDTOUpdate) {
-        if (!lottoRepository.existsById(idLotto)) {
+        if (!this.lottoRepository.existsById(idLotto)) {
             throw new EntityNotFoundException("Impossibile aggiornare. Lotto non trovato #" + idLotto);
         }
 
@@ -144,7 +144,7 @@ public class LottoService {
         lottoToUpdate.setAnimale(this.animaleRepository.getReferenceById(lottoDTOUpdate.getAnimaleId()));
         lottoToUpdate.setLocale(this.localeRepository.getReferenceById(lottoDTOUpdate.getLocaleId()));
 
-        lottoRepository.save(lottoToUpdate);
+        this.lottoRepository.save(lottoToUpdate);
     }
 
     /**
@@ -154,17 +154,17 @@ public class LottoService {
     private void validaEsistenzaRelazioni(Long fornitoreId, Long localeId, Long animaleId) {
         // Controllo Fornitore
         // È molto efficiente. existsById è velocissima e ritorna solo un booleano, senza caricare in memoria tutto l'oggetto (che sarebbe uno spreco di risorse solo per controllarne l'esistenza).
-        if (fornitoreId != null && !fornitoreRepository.existsById(fornitoreId)) {
+        if (fornitoreId != null && !this.fornitoreRepository.existsById(fornitoreId)) {
             throw new EntityNotFoundException("Fornitore non trovato #" + fornitoreId);
         }
 
         // Controllo Locale
-        if (localeId != null && !localeRepository.existsById(localeId)) {
+        if (localeId != null && !this.localeRepository.existsById(localeId)) {
             throw new EntityNotFoundException("Locale non trovato #" + localeId);
         }
 
         // Controllo Animale
-        if (animaleId != null && !animaleRepository.existsById(animaleId)) {
+        if (animaleId != null && !this.animaleRepository.existsById(animaleId)) {
             throw new EntityNotFoundException("Animale non trovato #" + animaleId);
         }
     }

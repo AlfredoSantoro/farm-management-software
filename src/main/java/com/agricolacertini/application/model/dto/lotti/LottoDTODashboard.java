@@ -9,6 +9,7 @@ public class LottoDTODashboard {
     private Long id;
     private Long animaleId;
     private String razza; // Per visualizzazione
+    private String colore;
     private Long localeId;
     private String locale; // Per visualizzazione
     private Long fornitoreId;

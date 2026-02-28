@@ -11,7 +11,7 @@ import java.util.List;
 public class DettaglioLocale {
     private Long localeId;
     private String locale;
-    private Integer totaleAnimali;
+    private Integer totaleAnimaliCorrenti;
     private Integer quantitaIniziale;
     private List<LottoDTODashboard> lotti; // La lista degli animali in questo locale
 }
