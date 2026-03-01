@@ -2,6 +2,8 @@ package com.agricolacertini.business.mapper;
 
 
 import com.agricolacertini.application.model.dto.lotti.LottoDTODashboard;
+import com.agricolacertini.application.model.dto.lotti.LottoDTOUserInput;
+import com.agricolacertini.application.model.dto.lotti.LottoDTOUserUpdate;
 import com.agricolacertini.application.model.dto.lotti.LottoDtoMapperInput;
 import com.agricolacertini.persistence.entity.Lotto;
 import org.mapstruct.Mapper;
@@ -20,4 +22,5 @@ public interface LottoMapper {
     LottoDTODashboard toDTO(Lotto entity);
 
     Lotto toEntity(LottoDtoMapperInput dto);
+    LottoDTOUserInput toUserInput(LottoDTOUserUpdate lottoDTOUpdate);
 }

@@ -106,11 +106,13 @@ public class LottoService {
         // 1. Validazione preliminare: gli ID esterni devono esistere
         validaEsistenzaRelazioni(lottoDTO.getFornitoreId(), lottoDTO.getLocaleId(), lottoDTO.getAnimaleId());
 
+        this.validate(lottoDTO);
+
         Lotto lottoEntity = this.mapper.toEntity(LottoDtoMapperInput
                 .builder()
                         .dataDiNascita(lottoDTO.getDataDiNascita())
                         .quantitaIniziale(lottoDTO.getQuantitaIniziale())
-                        .quantitaCorrente(lottoDTO.getQuantitaCorrente())
+                        .quantitaCorrente(lottoDTO.getQuantitaCorrente() - lottoDTO.getNumeroMorti())
                         .numeroMorti(lottoDTO.getNumeroMorti())
                         .prezzoUnitario(lottoDTO.getPrezzoUnitario())
                 .build());
@@ -125,6 +127,38 @@ public class LottoService {
         this.lottoRepository.save(lottoEntity);
     }
 
+    private void validate(LottoDTOUserInput lottoDTO) {
+        validateNotNull(lottoDTO);
+        validateNonNegative(lottoDTO);
+        validateLogicalConsistency(lottoDTO);
+    }
+    
+    private void validateNotNull(LottoDTOUserInput lottoDTO) {
+        if (lottoDTO.getQuantitaIniziale() == null 
+                || lottoDTO.getQuantitaCorrente() == null 
+                || lottoDTO.getNumeroMorti() == null) {
+            throw new IllegalArgumentException("Quantità iniziale, quantità corrente e numero morti devono essere valorizzati");
+        }
+    }
+    
+    private void validateNonNegative(LottoDTOUserInput lottoDTO) {
+        if (lottoDTO.getQuantitaIniziale() < 0
+                || lottoDTO.getQuantitaCorrente() < 0 
+                || lottoDTO.getNumeroMorti() < 0) {
+            throw new IllegalArgumentException("Quantità iniziale, quantità corrente e numero morti non possono essere negativi");
+        }
+    }
+    
+    private void validateLogicalConsistency(LottoDTOUserInput lottoDTO) {
+        if (lottoDTO.getQuantitaCorrente() > lottoDTO.getQuantitaIniziale()) {
+            throw new IllegalArgumentException("Quantità corrente non può essere maggiore di quantità iniziale");
+        }
+        
+        if (lottoDTO.getNumeroMorti() > lottoDTO.getQuantitaCorrente()) {
+            throw new IllegalArgumentException("Numero morti non può essere maggiore di quantità corrente");
+        }
+    }
+
     @Transactional
     public void update(Long idLotto, LottoDTOUserUpdate lottoDTOUpdate) {
         if (!this.lottoRepository.existsById(idLotto)) {
@@ -134,11 +168,16 @@ public class LottoService {
         // 1. Validazione preliminare anche in update
         validaEsistenzaRelazioni(lottoDTOUpdate.getFornitoreId(), lottoDTOUpdate.getLocaleId(), lottoDTOUpdate.getAnimaleId());
 
+        // 2. Validazione dei dati di input
+        this.validate(this.mapper.toUserInput(lottoDTOUpdate));
+
+        // 3. Recuperiamo l'entità da aggiornare, modifichiamola e salviamo
+
         Lotto lottoToUpdate = this.lottoRepository.getReferenceById(idLotto);
         lottoToUpdate.setFornitore(this.fornitoreRepository.getReferenceById(lottoDTOUpdate.getFornitoreId()));
         lottoToUpdate.setDataDiNascita(lottoDTOUpdate.getDataDiNascita());
         lottoToUpdate.setQuantitaIniziale(lottoDTOUpdate.getQuantitaIniziale());
-        lottoToUpdate.setQuantitaCorrente(lottoDTOUpdate.getQuantitaCorrente());
+        lottoToUpdate.setQuantitaCorrente(lottoDTOUpdate.getQuantitaCorrente() - lottoDTOUpdate.getNumeroMorti());
         lottoToUpdate.setNumeroMorti(lottoDTOUpdate.getNumeroMorti());
         lottoToUpdate.setPrezzoUnitario(lottoDTOUpdate.getPrezzoUnitario());
         lottoToUpdate.setAnimale(this.animaleRepository.getReferenceById(lottoDTOUpdate.getAnimaleId()));
