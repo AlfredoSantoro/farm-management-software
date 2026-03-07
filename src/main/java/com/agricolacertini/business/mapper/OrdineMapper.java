@@ -6,6 +6,7 @@ import com.agricolacertini.persistence.entity.Modello04;
 import com.agricolacertini.persistence.entity.Ordine;
 import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import org.mapstruct.*;
+
 import java.util.List;
 
 @Mapper(componentModel = "spring", injectionStrategy = InjectionStrategy.CONSTRUCTOR)

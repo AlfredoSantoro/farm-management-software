@@ -2,6 +2,7 @@ package com.agricolacertini.application.model.api.lotti;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
 import java.util.List;
 
 @Data

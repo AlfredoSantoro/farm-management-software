@@ -2,6 +2,7 @@ package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

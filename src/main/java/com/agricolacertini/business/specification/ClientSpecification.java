@@ -5,6 +5,7 @@ import com.agricolacertini.persistence.entity.Cliente;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
+
 import java.util.Objects;
 
 @Component

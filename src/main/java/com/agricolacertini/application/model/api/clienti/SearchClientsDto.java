@@ -1,6 +1,6 @@
 package com.agricolacertini.application.model.api.clienti;
 
-import lombok.*;
+import lombok.Data;
 
 @Data
 public class SearchClientsDto {

@@ -1,6 +1,7 @@
 package com.agricolacertini.application.model.api.lotti;
 
 import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
