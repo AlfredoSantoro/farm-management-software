@@ -11,12 +11,12 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@PesoOrQuantitaRequired
 public class DettaglioOrdineRequest {
     private Long id;          // per update riga
     @NotNull
     private Long idLotto;
-    @Positive // opzionale ma se presente deve essere positivo
+    @Positive
+    @NotNull
     private Integer quantita;
     @Positive // opzionale ma se presente deve essere positivo
     private Double peso;

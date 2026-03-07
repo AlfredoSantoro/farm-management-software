@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +35,10 @@ public class LottoService {
         return lottoRepository.findAll().stream()
                 .map(mapper::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    public Optional<Lotto> getById(Long id) {
+        return this.lottoRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
@@ -206,5 +211,9 @@ public class LottoService {
         if (animaleId != null && !this.animaleRepository.existsById(animaleId)) {
             throw new EntityNotFoundException("Animale non trovato #" + animaleId);
         }
+    }
+
+    public void updateAll(List<Lotto> lottiToUpdate) {
+        this.lottoRepository.saveAll(lottiToUpdate);
     }
 }

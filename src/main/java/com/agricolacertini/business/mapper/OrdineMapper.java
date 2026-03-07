@@ -13,6 +13,7 @@ public interface OrdineMapper {
 
     // create
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "cliente", ignore = true)
     @Mapping(target = "stato", constant = "COMPLETATO")
     Ordine toEntity(OrdineCreateRequest dto);
 
@@ -20,6 +21,9 @@ public interface OrdineMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateOrdineFromDto(OrdineUpdateRequest dto, @MappingTarget Ordine entity);
 
+    @Mapping(target = "lotto", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "ordine", ignore = true)
     DettaglioOrdine toDettaglioEntity(DettaglioOrdineRequest dto);
 
     DettaglioOrdineResponse toDettaglioResponse(DettaglioOrdine entity);

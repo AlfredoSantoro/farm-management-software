@@ -1,15 +1,15 @@
 package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "ANIMALE", schema = "certini")
-@Getter
-@Setter
 @NoArgsConstructor
+@Data
 public class Animale {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

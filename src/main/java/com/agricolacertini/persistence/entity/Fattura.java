@@ -1,13 +1,13 @@
 package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 @Table(name = "FATTURA", schema = "certini")
-@Getter
-@Setter
+@Data
 public class Fattura {
 
     @EmbeddedId

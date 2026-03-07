@@ -1,14 +1,14 @@
 package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "MODELLO04", schema = "certini")
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class Modello04 {
 

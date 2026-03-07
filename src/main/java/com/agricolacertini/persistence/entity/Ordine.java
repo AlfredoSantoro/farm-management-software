@@ -1,17 +1,18 @@
 package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import static jakarta.persistence.CascadeType.ALL;
 
 @Entity
 @Table(name = "ORDINE",  schema = "certini")
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class Ordine {
 
@@ -26,6 +27,9 @@ public class Ordine {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "ID_CLIENTE", nullable = false)
     private Cliente cliente;
+
+    @OneToMany(mappedBy = "ordine", cascade = ALL, orphanRemoval = true)
+    private List<DettaglioOrdine> dettagli = new ArrayList<>();
 
     @Column(name = "STATO", nullable = false, length = 30)
     private String stato;
@@ -47,5 +51,15 @@ public class Ordine {
 
     @Column(name = "TOTALE", precision = 10, scale = 2, nullable = false)
     private Double totale;
+
+    public void addDettaglio(DettaglioOrdine det) {
+        dettagli.add(det);
+        det.setOrdine(this);
+    }
+
+    public void removeDettaglio(DettaglioOrdine det) {
+        dettagli.remove(det);
+        det.setOrdine(null);
+    }
 }
 

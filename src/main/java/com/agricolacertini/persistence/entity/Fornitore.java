@@ -1,6 +1,7 @@
 package com.agricolacertini.persistence.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,8 +9,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "FORNITORE", schema = "certini")
-@Getter
-@Setter
+@Data
 public class Fornitore {
 
     @Id
