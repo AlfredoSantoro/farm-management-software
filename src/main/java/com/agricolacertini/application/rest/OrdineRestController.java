@@ -5,6 +5,7 @@ import com.agricolacertini.application.model.api.ordini.OrdineListItemResponse;
 import com.agricolacertini.application.model.api.ordini.OrdineResponse;
 import com.agricolacertini.application.model.api.ordini.OrdineUpdateRequest;
 import com.agricolacertini.business.service.OrdineService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,7 +25,7 @@ public class OrdineRestController {
 
     @PostMapping
     public OrdineResponse createOrdine(
-            @RequestBody OrdineCreateRequest request,
+            @RequestBody @Valid OrdineCreateRequest request,
             @RequestParam(name = "generaDocumenti", defaultValue = "false") boolean generaDocumenti) {
         return ordineService.createOrdine(request, generaDocumenti);
     }
@@ -45,7 +46,7 @@ public class OrdineRestController {
     @PutMapping("/{id}")
     public OrdineResponse updateOrdine(
             @PathVariable Long id,
-            @RequestBody OrdineUpdateRequest request,
+            @RequestBody @Valid OrdineUpdateRequest request,
             @RequestParam(name = "generaDocumenti", defaultValue = "false") boolean generaDocumenti) {
         return ordineService.updateOrdine(id, request, generaDocumenti);
     }

@@ -64,7 +64,7 @@ public class OrdineService {
                 .stream()
                 .filter(d -> d.getPrezzoUnitario() != null)
                 .forEach(d ->
-                        totaleOrdine.add(d.getVenditaType().equals(VenditaType.VENDITA_AL_KG)
+                        totaleOrdine.add(d.getVenditaType().equals(VenditaType.AL_KG)
                                 ? d.getPrezzoUnitario() * d.getPeso() : d.getPrezzoUnitario() * d.getQuantita()));
 
         var ordine = ordineMapper.toEntity(request);

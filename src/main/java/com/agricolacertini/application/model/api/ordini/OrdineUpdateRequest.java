@@ -1,5 +1,8 @@
 package com.agricolacertini.application.model.api.ordini;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,13 +14,16 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrdineUpdateRequest {
+    @NotNull
     private LocalDate data;
+    @NotNull
     private Long idCliente;
     private String noteOrdine;
     private String noteScatole;
     private String noteMangime;
     private BigDecimal spesaScatole;
     private BigDecimal spesaMangime;
-    private BigDecimal totale;
+    @NotEmpty
+    @Valid
     private List<DettaglioOrdineRequest> dettagli;
 }
