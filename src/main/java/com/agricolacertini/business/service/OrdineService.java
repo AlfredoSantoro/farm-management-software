@@ -59,7 +59,7 @@ public class OrdineService {
 
         final Optional<Cliente> cliente = this.clientService.findById(request.getIdCliente());
         if (cliente.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente, data e dettagli sono obbligatori");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente con id " + request.getIdCliente() + " non esiste");
         }
 
         final DoubleAdder totaleOrdine = new DoubleAdder(); // calcolo totale da dettagli
@@ -113,6 +113,7 @@ public class OrdineService {
         return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
     }
 
+    // TODO da analizzare e modificare
     @Transactional
     public OrdineResponse updateOrdine(Long id, OrdineUpdateRequest request, boolean generaDocumenti) {
         Ordine ordine = ordineRepository.findById(id)
