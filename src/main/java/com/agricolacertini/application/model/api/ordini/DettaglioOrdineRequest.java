@@ -1,6 +1,5 @@
 package com.agricolacertini.application.model.api.ordini;
 
-import com.agricolacertini.application.model.api.ordini.validation.PesoOrQuantitaRequired;
 import com.agricolacertini.application.model.domain.VenditaType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
