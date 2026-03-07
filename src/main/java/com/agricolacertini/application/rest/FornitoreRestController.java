@@ -1,9 +1,9 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.dto.suppliers.DropdownFornitoreDto;
-import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
-import com.agricolacertini.application.model.dto.suppliers.SupplierResponse;
-import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
+import com.agricolacertini.application.model.api.suppliers.DropdownFornitoreDto;
+import com.agricolacertini.application.model.api.suppliers.SupplierDto;
+import com.agricolacertini.application.model.api.suppliers.SupplierResponse;
+import com.agricolacertini.application.model.api.suppliers.UpdateSupplierDto;
 import com.agricolacertini.business.exception.CertiniInvalidCodProvenienzaException;
 import com.agricolacertini.business.exception.CertiniSupplierNotFoundException;
 import com.agricolacertini.business.service.SupplierService;

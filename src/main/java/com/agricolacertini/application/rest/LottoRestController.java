@@ -1,9 +1,9 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.dto.lotti.DashboardLocaliDto;
-import com.agricolacertini.application.model.dto.lotti.LottoDTODashboard;
-import com.agricolacertini.application.model.dto.lotti.LottoDTOUserInput;
-import com.agricolacertini.application.model.dto.lotti.LottoDTOUserUpdate;
+import com.agricolacertini.application.model.api.lotti.DashboardLocaliDto;
+import com.agricolacertini.application.model.api.lotti.LottoDTODashboard;
+import com.agricolacertini.application.model.api.lotti.LottoDTOUserInput;
+import com.agricolacertini.application.model.api.lotti.LottoDTOUserUpdate;
 import com.agricolacertini.business.service.LottoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

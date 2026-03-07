@@ -1,6 +1,6 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.dto.lotti.*;
+import com.agricolacertini.application.model.api.lotti.*;
 import com.agricolacertini.business.mapper.LottoMapper;
 import com.agricolacertini.persistence.entity.Lotto;
 import com.agricolacertini.persistence.entity.Locale;

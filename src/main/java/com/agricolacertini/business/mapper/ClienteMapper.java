@@ -1,8 +1,8 @@
 package com.agricolacertini.business.mapper;
 
-import com.agricolacertini.application.model.dto.client.CreateDtoClient;
-import com.agricolacertini.application.model.dto.client.SearchClientsDto;
-import com.agricolacertini.application.model.dto.client.UpdateDtoClient;
+import com.agricolacertini.application.model.api.clienti.CreateDtoClient;
+import com.agricolacertini.application.model.api.clienti.SearchClientsDto;
+import com.agricolacertini.application.model.api.clienti.UpdateDtoClient;
 import com.agricolacertini.persistence.entity.Cliente;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;

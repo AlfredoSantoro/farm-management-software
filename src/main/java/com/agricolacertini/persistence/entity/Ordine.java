@@ -46,6 +46,6 @@ public class Ordine {
     private BigDecimal spesaMangime;
 
     @Column(name = "TOTALE", precision = 10, scale = 2, nullable = false)
-    private BigDecimal totale;
+    private Double totale;
 }
 

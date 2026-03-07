@@ -1,6 +1,6 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.dto.AnimaleDropdownDTO;
+import com.agricolacertini.application.model.api.animali.AnimaleDropdownDTO;
 import com.agricolacertini.business.service.AnimaliService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

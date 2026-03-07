@@ -1,6 +1,6 @@
 package com.agricolacertini.business.specification;
 
-import com.agricolacertini.application.model.dto.client.SearchData;
+import com.agricolacertini.application.model.api.clienti.SearchData;
 import com.agricolacertini.persistence.entity.Cliente;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.data.jpa.domain.Specification;

@@ -1,6 +1,6 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.dto.AnimaleDropdownDTO;
+import com.agricolacertini.application.model.api.animali.AnimaleDropdownDTO;
 import com.agricolacertini.business.mapper.AnimaleMapper;
 import com.agricolacertini.persistence.repository.AnimaleRepository;
 import org.springframework.beans.factory.annotation.Autowired;

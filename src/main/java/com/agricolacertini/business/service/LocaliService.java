@@ -1,8 +1,7 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.dto.LocaleDropdownDTO;
+import com.agricolacertini.application.model.api.locali.LocaleDropdownDTO;
 import com.agricolacertini.business.mapper.LocaleMapper;
-import com.agricolacertini.persistence.entity.Locale;
 import com.agricolacertini.persistence.repository.LocaleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -1,10 +1,10 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.PageInfo;
-import com.agricolacertini.application.model.dto.client.CreateDtoClient;
-import com.agricolacertini.application.model.dto.client.SearchClientResponse;
-import com.agricolacertini.application.model.dto.client.SearchData;
-import com.agricolacertini.application.model.dto.client.UpdateDtoClient;
+import com.agricolacertini.application.model.api.PageInfo;
+import com.agricolacertini.application.model.api.clienti.CreateDtoClient;
+import com.agricolacertini.application.model.api.clienti.SearchClientResponse;
+import com.agricolacertini.application.model.api.clienti.SearchData;
+import com.agricolacertini.application.model.api.clienti.UpdateDtoClient;
 import com.agricolacertini.business.exception.CertiniClientNotFoundException;
 import com.agricolacertini.business.exception.CertiniInvalidFiscalCodeException;
 import com.agricolacertini.business.mapper.ClienteMapper;

@@ -1,6 +1,6 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.dto.LocaleDropdownDTO;
+import com.agricolacertini.application.model.api.locali.LocaleDropdownDTO;
 import com.agricolacertini.business.service.LocaliService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

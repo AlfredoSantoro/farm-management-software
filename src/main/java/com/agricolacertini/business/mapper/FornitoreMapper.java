@@ -1,8 +1,8 @@
 package com.agricolacertini.business.mapper;
 
-import com.agricolacertini.application.model.dto.suppliers.DropdownFornitoreDto;
-import com.agricolacertini.application.model.dto.suppliers.SupplierDto;
-import com.agricolacertini.application.model.dto.suppliers.UpdateSupplierDto;
+import com.agricolacertini.application.model.api.suppliers.DropdownFornitoreDto;
+import com.agricolacertini.application.model.api.suppliers.SupplierDto;
+import com.agricolacertini.application.model.api.suppliers.UpdateSupplierDto;
 import com.agricolacertini.persistence.entity.Fornitore;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
