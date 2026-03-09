@@ -3,6 +3,7 @@ package com.agricolacertini.business.service;
 import com.agricolacertini.application.model.api.ordini.*;
 import com.agricolacertini.application.model.domain.DocumentoGenerationResult;
 import com.agricolacertini.application.model.domain.DocumentoType;
+import com.agricolacertini.application.model.domain.OrdineType;
 import com.agricolacertini.application.model.domain.VenditaType;
 import com.agricolacertini.business.mapper.OrdineMapper;
 import com.agricolacertini.persistence.entity.*;
@@ -56,6 +57,8 @@ public class OrdineService {
 
     @Transactional
     public OrdineResponse createOrdine(OrdineCreateRequest request, boolean generaDocumenti) {
+        Modello04 modello04 = null;
+        SchedaVaccinazione scheda = null;
 
         final Optional<Cliente> cliente = this.clientService.findById(request.getIdCliente());
         if (cliente.isEmpty()) {
@@ -98,14 +101,12 @@ public class OrdineService {
         }
 
         ordine.setTotale(totaleOrdine.doubleValue());
+
         // aggiorno quantità lotti in un'unica operazione batch
         this.lottoService.updateAll(lottiToUpdate);
         this.ordineRepository.save(ordine);
 
-        Modello04 modello04 = null;
-        SchedaVaccinazione scheda = null;
-
-        if (generaDocumenti) {
+        if (ordine.getStato().equals(OrdineType.CONFERMATO) && generaDocumenti) {
             modello04 = creaModello04(ordine);
             scheda = creaSchedaVaccinazione(ordine);
         }
@@ -120,7 +121,6 @@ public class OrdineService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
 
         ordineMapper.updateOrdineFromDto(request, ordine);
-        ordine.setStato("COMPLETATO");
         ordine = ordineRepository.save(ordine);
 
         // gestione dettagli: per semplicità, sostituisco tutto
@@ -171,7 +171,7 @@ public class OrdineService {
 
     private Modello04 creaModello04(Ordine ordine) {
         DocumentoGenerationResult res = documentoService.generaDocumento(DocumentoType.MODELLO04, ordine);
-        Modello04 m = modello04Repository.findByOrdineId(ordine.getId()).orElse(new Modello04());
+        Modello04 m = new Modello04();
         m.setOrdine(ordine);
         m.setNomeFile(res.getNomeFile());
         m.setBlobUrl(res.getBlobUrl());
@@ -180,8 +180,7 @@ public class OrdineService {
 
     private SchedaVaccinazione creaSchedaVaccinazione(Ordine ordine) {
         DocumentoGenerationResult res = documentoService.generaDocumento(DocumentoType.SCHEDA_VACCINAZIONE, ordine);
-        SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(ordine.getId())
-                .orElse(new SchedaVaccinazione());
+        SchedaVaccinazione s = new SchedaVaccinazione();
         s.setOrdine(ordine);
         s.setNomeFile(res.getNomeFile());
         s.setBlobUrl(res.getBlobUrl());
