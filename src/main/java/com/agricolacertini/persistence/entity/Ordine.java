@@ -61,8 +61,18 @@ public class Ordine {
     }
 
     public void removeDettaglio(DettaglioOrdine det) {
-        dettagli.remove(det);
-        det.setOrdine(null);
+        if (dettagli.remove(det)) {
+            det.setOrdine(null);
+        }
+    }
+
+    public void removeDettagliAndUpdateLottoQnt() {
+        this.dettagli.forEach(dettaglioOrdine -> {
+            final var lotto = dettaglioOrdine.getLotto();
+            lotto.setQuantitaCorrente(lotto.getQuantitaCorrente() + dettaglioOrdine.getQuantita());
+            dettaglioOrdine.setOrdine(null);
+        });
+        this.dettagli.clear();
     }
 }
 

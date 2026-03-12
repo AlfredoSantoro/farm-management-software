@@ -22,7 +22,6 @@ public interface OrdineMapper {
     void updateOrdineFromDto(OrdineUpdateRequest dto, @MappingTarget Ordine entity);
 
     @Mapping(target = "lotto", ignore = true)
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "ordine", ignore = true)
     DettaglioOrdine toDettaglioEntity(DettaglioOrdineRequest dto);
 

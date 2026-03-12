@@ -21,7 +21,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.DoubleAdder;
 
 @Service
@@ -60,45 +59,17 @@ public class OrdineService {
         Modello04 modello04 = null;
         SchedaVaccinazione scheda = null;
 
-        final Optional<Cliente> cliente = this.clientService.findById(request.getIdCliente());
-        if (cliente.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente con id " + request.getIdCliente() + " non esiste");
-        }
-
+        final Cliente cliente = getCliente(request.getIdCliente());
         final DoubleAdder totaleOrdine = new DoubleAdder(); // calcolo totale da dettagli
         totaleOrdine.add(0.0);
-
         var ordine = ordineMapper.toEntity(request);
         ordine.setId(null);
-        ordine.setCliente(cliente.get());
+        ordine.setCliente(cliente);
 
         final List<Lotto> lottiToUpdate = new ArrayList<>();
 
         // dettagli
-        for (DettaglioOrdineRequest detDto : request.getDettagli()) {
-
-            // validazione lotto: deve esistere e avere quantità sufficiente
-            Optional<Lotto> lotto = this.lottoService.getById(detDto.getIdLotto());
-            if (lotto.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: lotto con id " + detDto.getIdLotto() + " non esiste");
-            }
-
-            final var lottoEntity = lotto.get();
-
-            // validazione quantità
-            if (detDto.getQuantita() > lottoEntity.getQuantitaCorrente()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: lotto con id " + detDto.getIdLotto() + " in locale " + lottoEntity.getLocale().getNome() + " ha quantità corrente insufficiente");
-            }
-
-            lottoEntity.setQuantitaCorrente(lottoEntity.getQuantitaCorrente() - detDto.getQuantita());
-            lottiToUpdate.add(lottoEntity);
-
-            DettaglioOrdine det = ordineMapper.toDettaglioEntity(detDto);
-            det.setId(null);
-            det.setLotto(lottoEntity);
-            ordine.addDettaglio(det);
-            totaleOrdine.add(detDto.getVenditaType().equals(VenditaType.AL_KG) ? detDto.getPeso() * detDto.getPrezzoUnitario() : detDto.getQuantita() * detDto.getPrezzoUnitario());
-        }
+        this.manageLotti(request.getDettagli(), ordine, lottiToUpdate, totaleOrdine);
 
         ordine.setTotale(totaleOrdine.doubleValue());
 
@@ -114,36 +85,72 @@ public class OrdineService {
         return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
     }
 
-    // TODO da analizzare e modificare
     @Transactional
     public OrdineResponse updateOrdine(Long id, OrdineUpdateRequest request, boolean generaDocumenti) {
+
         Ordine ordine = ordineRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
 
+        Cliente cliente = getCliente(request.getIdCliente());
+        ordine.setCliente(cliente);
+
+        final DoubleAdder totaleOrdine = new DoubleAdder(); // calcolo totale da dettagli
+        totaleOrdine.add(0.0);
+
         ordineMapper.updateOrdineFromDto(request, ordine);
-        ordine = ordineRepository.save(ordine);
+        ordine.removeDettagliAndUpdateLottoQnt();
 
-        // gestione dettagli: per semplicità, sostituisco tutto
-        List<DettaglioOrdine> existing = dettaglioOrdineRepository.findByOrdineId(id);
-        dettaglioOrdineRepository.deleteAll(existing);
-
-        for (DettaglioOrdineRequest detDto : request.getDettagli()) {
-            DettaglioOrdine det = ordineMapper.toDettaglioEntity(detDto);
-            det.setOrdine(ordine);
-            dettaglioOrdineRepository.save(det);
-        }
-        List<DettaglioOrdine> dettagli = dettaglioOrdineRepository.findByOrdineId(id);
+        final List<Lotto> lottiToUpdate = new ArrayList<>();
+        manageLotti(request.getDettagli(), ordine, lottiToUpdate, totaleOrdine);
+        ordine.setTotale(totaleOrdine.doubleValue());
 
         Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
         SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
 
-        if (generaDocumenti) {
-            // rigenero / sovrascrivo info documenti
+        if (ordine.getStato().equals(OrdineType.CONFERMATO) && generaDocumenti) {
             modello04 = creaModello04(ordine);
             scheda = creaSchedaVaccinazione(ordine);
         }
 
-        return ordineMapper.toOrdineResponse(ordine, dettagli, modello04, scheda);
+        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
+    }
+
+    private void manageLotti(List<DettaglioOrdineRequest> requests, Ordine ordine, List<Lotto> lottiToUpdate, DoubleAdder totaleOrdine) {
+        for (DettaglioOrdineRequest detDto : requests) {
+
+            // get lotto
+            Lotto lotto = getLotto(detDto);
+
+            // validazione quantità
+            if (detDto.getQuantita() > lotto.getQuantitaCorrente()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: lotto con id " + detDto.getIdLotto() + " in locale " + lotto.getLocale().getNome() + " ha quantità corrente insufficiente");
+            }
+
+            // aggiorno quantità lotto e aggiungo alla lista lottiToUpdate
+            lotto.setQuantitaCorrente(lotto.getQuantitaCorrente() - detDto.getQuantita());
+            lottiToUpdate.add(lotto);
+
+            // creo dettaglio ordine
+            DettaglioOrdine det = ordineMapper.toDettaglioEntity(detDto);
+            det.setId(null);
+            det.setLotto(lotto);
+            ordine.addDettaglio(det);
+            // calcolo totale ordine
+            totaleOrdine.add(detDto.getVenditaType().equals(VenditaType.AL_KG) ? detDto.getPeso() * detDto.getPrezzoUnitario() : detDto.getQuantita() * detDto.getPrezzoUnitario());
+        }
+    }
+
+    private Lotto getLotto(DettaglioOrdineRequest detDto) {
+        // validazione lotto: deve esistere e avere quantità sufficiente
+        return this.lottoService
+                .getById(detDto.getIdLotto())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: lotto con id " + detDto.getIdLotto() + " non esiste"));
+    }
+
+    private Cliente getCliente(Long request) {
+        return
+                this.clientService.findById(request)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente con id " + request + " non esiste"));
     }
 
     @Transactional(readOnly = true)
