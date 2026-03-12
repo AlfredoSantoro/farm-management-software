@@ -77,7 +77,7 @@ public class OrdineService {
         this.lottoService.updateAll(lottiToUpdate);
         this.ordineRepository.save(ordine);
 
-        if (ordine.getStato().equals(OrdineType.CONFERMATO) && generaDocumenti) {
+        if (ordine.getStato().equals(OrdineType.VENDUTO) && generaDocumenti) {
             modello04 = creaModello04(ordine);
             scheda = creaSchedaVaccinazione(ordine);
         }
@@ -107,12 +107,49 @@ public class OrdineService {
         Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
         SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
 
-        if (ordine.getStato().equals(OrdineType.CONFERMATO) && generaDocumenti) {
+        if (ordine.getStato().equals(OrdineType.VENDUTO) && generaDocumenti) {
             modello04 = creaModello04(ordine);
             scheda = creaSchedaVaccinazione(ordine);
         }
 
         return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
+    }
+
+    @Transactional
+    public void patchStatoOrdine(Long id, OrdineType ordineType) {
+        Ordine ordine = ordineRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
+
+        ordine.setStato(ordineType);
+        ordineRepository.save(ordine);
+
+        if (ordine.getStato().equals(OrdineType.VENDUTO)) {
+            creaModello04(ordine);
+            creaSchedaVaccinazione(ordine);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public OrdineResponse getOrdine(Long id) {
+        Ordine ordine = ordineRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
+
+        List<DettaglioOrdine> dettagli = dettaglioOrdineRepository.findByOrdineId(id);
+        Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
+        SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
+
+        return ordineMapper.toOrdineResponse(ordine, dettagli, modello04, scheda);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrdineListItemResponse> listOrdini(Pageable pageable) {
+        Page<Ordine> page = ordineRepository.findAll(pageable);
+
+        return page.map(o -> {
+            Modello04 m = modello04Repository.findByOrdineId(o.getId()).orElse(null);
+            SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(o.getId()).orElse(null);
+            return ordineMapper.toOrdineListItem(o, m, s);
+        });
     }
 
     private void manageLotti(List<DettaglioOrdineRequest> requests, Ordine ordine, List<Lotto> lottiToUpdate, DoubleAdder totaleOrdine) {
@@ -151,29 +188,6 @@ public class OrdineService {
         return
                 this.clientService.findById(request)
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente con id " + request + " non esiste"));
-    }
-
-    @Transactional(readOnly = true)
-    public OrdineResponse getOrdine(Long id) {
-        Ordine ordine = ordineRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
-
-        List<DettaglioOrdine> dettagli = dettaglioOrdineRepository.findByOrdineId(id);
-        Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
-        SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
-
-        return ordineMapper.toOrdineResponse(ordine, dettagli, modello04, scheda);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<OrdineListItemResponse> listOrdini(Pageable pageable) {
-        Page<Ordine> page = ordineRepository.findAll(pageable);
-
-        return page.map(o -> {
-            Modello04 m = modello04Repository.findByOrdineId(o.getId()).orElse(null);
-            SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(o.getId()).orElse(null);
-            return ordineMapper.toOrdineListItem(o, m, s);
-        });
     }
 
     private Modello04 creaModello04(Ordine ordine) {
