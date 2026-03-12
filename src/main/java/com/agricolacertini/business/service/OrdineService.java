@@ -1,8 +1,6 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.api.ordini.*;
-import com.agricolacertini.application.model.domain.DocumentoGenerationResult;
-import com.agricolacertini.application.model.domain.DocumentoType;
 import com.agricolacertini.application.model.domain.OrdineType;
 import com.agricolacertini.application.model.domain.VenditaType;
 import com.agricolacertini.business.mapper.OrdineMapper;
@@ -31,7 +29,6 @@ public class OrdineService {
     private final Modello04Repository modello04Repository;
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
     private final OrdineMapper ordineMapper;
-    private final DocumentoService documentoService;
     private final ClientService clientService;
     private final LottoService lottoService;
 
@@ -42,20 +39,18 @@ public class OrdineService {
                          SchedaVaccinazioneRepository schedaVaccinazioneRepository,
                          OrdineMapper ordineMapper,
                          ClientService clientService,
-                         LottoService lottoService,
-                         DocumentoService documentoService) {
+                         LottoService lottoService) {
         this.ordineRepository = ordineRepository;
         this.dettaglioOrdineRepository = dettaglioOrdineRepository;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.ordineMapper = ordineMapper;
-        this.documentoService = documentoService;
         this.clientService = clientService;
         this.lottoService = lottoService;
     }
 
     @Transactional
-    public OrdineResponse createOrdine(OrdineCreateRequest request, boolean generaDocumenti) {
+    public OrdineResponse createOrdine(OrdineCreateRequest request) {
         Modello04 modello04 = null;
         SchedaVaccinazione scheda = null;
 
@@ -77,16 +72,11 @@ public class OrdineService {
         this.lottoService.updateAll(lottiToUpdate);
         this.ordineRepository.save(ordine);
 
-        if (ordine.getStato().equals(OrdineType.VENDUTO) && generaDocumenti) {
-            modello04 = creaModello04(ordine);
-            scheda = creaSchedaVaccinazione(ordine);
-        }
-
-        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
+        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli());
     }
 
     @Transactional
-    public OrdineResponse updateOrdine(Long id, OrdineUpdateRequest request, boolean generaDocumenti) {
+    public OrdineResponse updateOrdine(Long id, OrdineUpdateRequest request) {
 
         Ordine ordine = ordineRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
@@ -104,29 +94,15 @@ public class OrdineService {
         manageLotti(request.getDettagli(), ordine, lottiToUpdate, totaleOrdine);
         ordine.setTotale(totaleOrdine.doubleValue());
 
-        Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
-        SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
-
-        if (ordine.getStato().equals(OrdineType.VENDUTO) && generaDocumenti) {
-            modello04 = creaModello04(ordine);
-            scheda = creaSchedaVaccinazione(ordine);
-        }
-
-        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli(), modello04, scheda);
+        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli());
     }
 
     @Transactional
     public void patchStatoOrdine(Long id, OrdineType ordineType) {
         Ordine ordine = ordineRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
-
         ordine.setStato(ordineType);
         ordineRepository.save(ordine);
-
-        if (ordine.getStato().equals(OrdineType.VENDUTO)) {
-            creaModello04(ordine);
-            creaSchedaVaccinazione(ordine);
-        }
     }
 
     @Transactional(readOnly = true)
@@ -135,10 +111,7 @@ public class OrdineService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ordine non trovato"));
 
         List<DettaglioOrdine> dettagli = dettaglioOrdineRepository.findByOrdineId(id);
-        Modello04 modello04 = modello04Repository.findByOrdineId(id).orElse(null);
-        SchedaVaccinazione scheda = schedaVaccinazioneRepository.findByOrdineId(id).orElse(null);
-
-        return ordineMapper.toOrdineResponse(ordine, dettagli, modello04, scheda);
+        return ordineMapper.toOrdineResponse(ordine, dettagli);
     }
 
     @Transactional(readOnly = true)
@@ -148,7 +121,7 @@ public class OrdineService {
         return page.map(o -> {
             Modello04 m = modello04Repository.findByOrdineId(o.getId()).orElse(null);
             SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(o.getId()).orElse(null);
-            return ordineMapper.toOrdineListItem(o, m, s);
+            return ordineMapper.toOrdineListItem(o);
         });
     }
 
@@ -188,24 +161,6 @@ public class OrdineService {
         return
                 this.clientService.findById(request)
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dati ordine non validi: cliente con id " + request + " non esiste"));
-    }
-
-    private Modello04 creaModello04(Ordine ordine) {
-        DocumentoGenerationResult res = documentoService.generaDocumento(DocumentoType.MODELLO04, ordine);
-        Modello04 m = new Modello04();
-        m.setOrdine(ordine);
-        m.setNomeFile(res.getNomeFile());
-        m.setBlobUrl(res.getBlobUrl());
-        return modello04Repository.save(m);
-    }
-
-    private SchedaVaccinazione creaSchedaVaccinazione(Ordine ordine) {
-        DocumentoGenerationResult res = documentoService.generaDocumento(DocumentoType.SCHEDA_VACCINAZIONE, ordine);
-        SchedaVaccinazione s = new SchedaVaccinazione();
-        s.setOrdine(ordine);
-        s.setNomeFile(res.getNomeFile());
-        s.setBlobUrl(res.getBlobUrl());
-        return schedaVaccinazioneRepository.save(s);
     }
 }
 

@@ -16,6 +16,4 @@ public class OrdineListItemResponse {
     private Long idCliente;
     private String stato;
     private BigDecimal totale;
-    private Boolean hasModello04;
-    private Boolean hasSchedaVaccinazione;
 }

@@ -2,9 +2,7 @@ package com.agricolacertini.business.mapper;
 
 import com.agricolacertini.application.model.api.ordini.*;
 import com.agricolacertini.persistence.entity.DettaglioOrdine;
-import com.agricolacertini.persistence.entity.Modello04;
 import com.agricolacertini.persistence.entity.Ordine;
-import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -31,17 +29,8 @@ public interface OrdineMapper {
 
     // response singolo ordine
     @Mapping(target = "dettagli", ignore = true) // settiamo dopo
-    @Mapping(target = "hasModello04", expression = "java(modello04 != null)")
-    @Mapping(target = "hasSchedaVaccinazione", expression = "java(scheda != null)")
     OrdineResponse toOrdineResponse(Ordine ordine,
-                                    List<DettaglioOrdine> dettagli,
-                                    Modello04 modello04,
-                                    SchedaVaccinazione scheda);
+                                    List<DettaglioOrdine> dettagli);
 
-    // paginato (solo testata)
-    @Mapping(target = "hasModello04", expression = "java(modello04 != null)")
-    @Mapping(target = "hasSchedaVaccinazione", expression = "java(scheda != null)")
-    OrdineListItemResponse toOrdineListItem(Ordine ordine,
-                                            Modello04 modello04,
-                                            SchedaVaccinazione scheda);
+    OrdineListItemResponse toOrdineListItem(Ordine ordine);
 }

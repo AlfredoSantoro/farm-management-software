@@ -27,9 +27,8 @@ public class OrdineRestController {
 
     @PostMapping
     public ResponseEntity<OrdineResponse> createOrdine(
-            @RequestBody @Valid OrdineCreateRequest request,
-            @RequestParam(name = "generaDocumenti", defaultValue = "false") boolean generaDocumenti) {
-        return ResponseEntity.ok(this.ordineService.createOrdine(request, generaDocumenti));
+            @RequestBody @Valid OrdineCreateRequest request) {
+        return ResponseEntity.ok(this.ordineService.createOrdine(request));
     }
 
     @GetMapping
@@ -48,9 +47,8 @@ public class OrdineRestController {
     @PutMapping("/{id}")
     public ResponseEntity<OrdineResponse> updateOrdine(
             @PathVariable Long id,
-            @RequestBody @Valid OrdineUpdateRequest request,
-            @RequestParam(name = "generaDocumenti", defaultValue = "false") boolean generaDocumenti) {
-        return ResponseEntity.ok(this.ordineService.updateOrdine(id, request, generaDocumenti));
+            @RequestBody @Valid OrdineUpdateRequest request) {
+        return ResponseEntity.ok(this.ordineService.updateOrdine(id, request));
     }
 
     @PatchMapping("/{id}")
