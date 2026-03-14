@@ -1,14 +1,13 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.api.lotti.DashboardLocaliDto;
-import com.agricolacertini.application.model.api.lotti.LottoDTODashboard;
-import com.agricolacertini.application.model.api.lotti.LottoDTOUserInput;
-import com.agricolacertini.application.model.api.lotti.LottoDTOUserUpdate;
+import com.agricolacertini.application.model.api.lotti.*;
 import com.agricolacertini.business.service.LottoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/lotti")
@@ -22,7 +21,7 @@ public class LottoRestController extends BaseRestController {
     }
 
     @GetMapping("/dashboard")
-    public ResponseEntity<DashboardLocaliDto> getDashboardData() {
+    public ResponseEntity<DashboardLocaliDTO> getDashboardData() {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(lottoService.getDashboardData());
@@ -30,9 +29,16 @@ public class LottoRestController extends BaseRestController {
 
     @GetMapping("/{id}")
     public ResponseEntity<LottoDTODashboard> getById(@PathVariable Long id) {
+        LottoDTODashboard lottoDTODashboard = this.lottoService.findById(id);
+        return lottoDTODashboard == null ? ResponseEntity.status(HttpStatus.NOT_FOUND).build()
+                : ResponseEntity.status(HttpStatus.OK).body(lottoDTODashboard);
+    }
+
+    @GetMapping("/locale/{localeId}")
+    public ResponseEntity<List<LottiLocaleDTO>> findLottyByLocale(@PathVariable Long localeId) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(this.lottoService.findById(id));
+                .body(this.lottoService.findLottiByLocale(localeId));
     }
 
     @PostMapping

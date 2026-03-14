@@ -42,9 +42,9 @@ public class LottoService {
     }
 
     @Transactional(readOnly = true)
-    public DashboardLocaliDto getDashboardData() {
+    public DashboardLocaliDTO getDashboardData() {
 
-        final DashboardLocaliDto dashboardLocaliDto = new DashboardLocaliDto();
+        final DashboardLocaliDTO dashboardLocaliDto = new DashboardLocaliDTO();
 
         // 1. Recuperiamo tutto con una sola query ottimizzata
         List<Lotto> allEntities = this.lottoRepository.findAllWithAssociations();
@@ -101,9 +101,16 @@ public class LottoService {
 
     @Transactional(readOnly = true)
     public LottoDTODashboard findById(Long id) {
-        Lotto lotto = this.lottoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lotto non trovato #" + id));
-        return this.mapper.toDTO(lotto);
+        Optional<Lotto> lotto = this.lottoRepository.findById(id);
+        return lotto.map(this.mapper::toDTO).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LottiLocaleDTO> findLottiByLocale(Long localeId) {
+        return this.lottoRepository.findByLocaleIdAndQuantitaCorrenteGreaterThan(localeId, 0)
+                .stream()
+                .map(this.mapper::toLottiLocaleDTO)
+                .toList();
     }
 
     @Transactional
