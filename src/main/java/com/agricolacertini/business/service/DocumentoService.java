@@ -5,9 +5,9 @@ import com.agricolacertini.application.model.domain.DocumentDto;
 import com.agricolacertini.application.model.domain.DocumentoGenerationResult;
 import com.agricolacertini.application.model.domain.DocumentoType;
 import com.agricolacertini.persistence.entity.Modello04;
+import com.agricolacertini.persistence.entity.Ordine;
 import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import com.agricolacertini.persistence.repository.Modello04Repository;
-import com.agricolacertini.persistence.repository.OrdineRepository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,15 +19,15 @@ import java.util.List;
 @Service
 public class DocumentoService {
 
-    private final OrdineRepository ordineRepository;
+    private final OrdineService ordineService;
     private final Modello04Repository modello04Repository;
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
 
     @Autowired
-    public DocumentoService(OrdineRepository ordineRepository,
+    public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
-        this.ordineRepository = ordineRepository;
+        this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
     }
@@ -36,15 +36,12 @@ public class DocumentoService {
     @Transactional
     public DocumentoGenerationResult generaDocumento(DocumentoType type, Long ordineId) {
 
-        var ordine = ordineRepository.findById(ordineId)
-                .orElseThrow(() -> new RuntimeException("Ordine non trovato"));
-
-        // MOCK: nome file fittizio + URL fittizio Blob
-        String nome = type.name() + "_ORDINE_" + ordine.getId() + ".pdf";
-        String url = "https://blob.example.com/container/" + nome;
+        Ordine ordine = this.ordineService.findById(ordineId);
+        String fileName = type.name() + "_ORDINE_" + ordine.getId() + ".pdf";
+        String fileUrl = "https://blob.example.com/container/" + fileName;
         DocumentoGenerationResult result = new DocumentoGenerationResult();
-        result.setNomeFile(nome);
-        result.setBlobUrl(url);
+        result.setNomeFile(fileName);
+        result.setBlobUrl(fileUrl);
 
         if (type == DocumentoType.MODELLO04) {
             Modello04 m = new Modello04();

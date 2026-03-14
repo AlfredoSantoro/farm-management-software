@@ -69,24 +69,37 @@ public class ClientService {
      * @return a {@link SearchClientResponse} containing the list of matched clients and pagination information
      */
     @Transactional(readOnly = true)
-    public SearchClientResponse findAll(PageInfo pageInfo, SearchData searchData) {
-        Page<Cliente> page = this.clienteRepository
-                .findAll(this.clientSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),
-                        PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()));
-        PageInfo pageInfoResponse = PageInfo
-                .builder()
-                .totalPages(page.getTotalPages())
-                .totalElements(page.getTotalElements())
-                .pageNumber(page.getPageable().getPageNumber())
-                .pageSize(page.getPageable().getPageSize())
-                .build();
-        return SearchClientResponse
-                .builder()
-                .searchClientsDtoList(page
-                        .stream()
-                        .map(this.clienteMapper::clientToSearchClientsDto)
-                        .toList())
-                .pageInfo(pageInfoResponse).build();
+    public SearchClientResponse findAll(PageInfo pageInfo, SearchData searchData, boolean isPaginated) {
+
+        if (isPaginated) {
+            Page<Cliente> page = this.clienteRepository
+                    .findAll(this.clientSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData),
+                            PageRequest.of(pageInfo.getPageNumber(), pageInfo.getPageSize()));
+            PageInfo pageInfoResponse = PageInfo
+                    .builder()
+                    .totalPages(page.getTotalPages())
+                    .totalElements(page.getTotalElements())
+                    .pageNumber(page.getPageable().getPageNumber())
+                    .pageSize(page.getPageable().getPageSize())
+                    .build();
+            return SearchClientResponse
+                    .builder()
+                    .searchClientsDtoList(page
+                            .stream()
+                            .map(this.clienteMapper::clientToSearchClientsDto)
+                            .toList())
+                    .pageInfo(pageInfoResponse).build();
+        } else {
+            return SearchClientResponse
+                    .builder()
+                    .searchClientsDtoList(this.clienteRepository
+                            .findAll(this.clientSpecification.getNomeCognomeIndirizzoLikeSpecs(searchData))
+                            .stream()
+                            .map(this.clienteMapper::clientToSearchClientsDto)
+                            .toList())
+                    .build();
+        }
+
     }
 
     /**

@@ -59,12 +59,19 @@ public class ClienteRestController extends BaseRestController {
     @PostMapping("/ricerca")
     public ResponseEntity<SearchClientResponse> searchClients(@RequestParam(required = false) Integer pageNumber,
                                            @RequestParam(required = false) Integer pageSize,
+                                                              @RequestParam(required = false, defaultValue = "false") boolean isPaginated,
                                            @RequestBody SearchData searchData) {
-        SearchClientResponse body = this.clientService.findAll(PageInfo
-                .builder()
-                .pageNumber(this.getPageNumber(pageNumber))
-                .pageSize(this.getPageSize(pageSize))
-                .build(), searchData);
+        SearchClientResponse body;
+        if (isPaginated) {
+            body = this.clientService.findAll(PageInfo
+                    .builder()
+                    .pageNumber(this.getPageNumber(pageNumber))
+                    .pageSize(this.getPageSize(pageSize))
+                    .build(), searchData, true);
+        } else {
+            body = this.clientService.findAll(null, searchData, false);
+        }
+
         return ResponseEntity.ok(body);
     }
 

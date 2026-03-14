@@ -25,7 +25,6 @@ public class DocumentoRestController {
     public ResponseEntity<DocumentoGenerationResult> generaDocumento(
             @PathVariable DocumentoType type,
             @RequestParam("ordineId") Long ordineId) {
-
         DocumentoGenerationResult res = documentoService.generaDocumento(type, ordineId);
         return ResponseEntity.ok(res);
     }

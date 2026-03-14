@@ -8,4 +8,7 @@ public class SearchClientsDto {
     private String nome;
     private String cognome;
     private String indirizzo;
+    private String comune;
+    private String codiceIdentificativoAsl;
+    private String provincia;
 }
