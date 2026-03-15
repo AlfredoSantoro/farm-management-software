@@ -49,7 +49,7 @@ public class OrdineService {
     }
 
     @Transactional
-    public OrdineResponse createOrdine(OrdineCreateRequest request) {
+    public void createOrdine(OrdineCreateRequest request) {
         // check cliente
         final Cliente cliente = getCliente(request.getIdCliente());
         // set totaleOrdine
@@ -65,7 +65,6 @@ public class OrdineService {
         ordine.setTotale(totaleOrdine.doubleValue());
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
-        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli());
     }
 
     @Transactional

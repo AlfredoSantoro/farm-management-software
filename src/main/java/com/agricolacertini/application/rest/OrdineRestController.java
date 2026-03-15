@@ -26,9 +26,10 @@ public class OrdineRestController {
     }
 
     @PostMapping
-    public ResponseEntity<OrdineResponse> createOrdine(
+    public ResponseEntity<?> createOrdine(
             @RequestBody @Valid OrdineCreateRequest request) {
-        return ResponseEntity.ok(this.ordineService.createOrdine(request));
+        this.ordineService.createOrdine(request);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping

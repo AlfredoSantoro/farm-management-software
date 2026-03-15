@@ -31,10 +31,10 @@ public class DettaglioOrdine {
     @Column(name = "QUANTITA", nullable = false)
     private Integer quantita;
 
-    @Column(name = "PESO", precision = 10, scale = 3)
+    @Column(name = "PESO")
     private BigDecimal peso;
 
-    @Column(name = "PREZZO_UNITARIO", precision = 10, scale = 2)
+    @Column(name = "PREZZO_UNITARIO")
     private BigDecimal prezzoUnitario;
 
     @Column(name = "NOTE")

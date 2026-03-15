@@ -46,13 +46,13 @@ public class Ordine {
     @Column(name = "NOTE_MANGIME")
     private String noteMangime;
 
-    @Column(name = "SPESA_SCATOLE", precision = 10, scale = 2)
+    @Column(name = "SPESA_SCATOLE")
     private BigDecimal spesaScatole;
 
-    @Column(name = "SPESA_MANGIME", precision = 10, scale = 2)
+    @Column(name = "SPESA_MANGIME")
     private BigDecimal spesaMangime;
 
-    @Column(name = "TOTALE", precision = 10, scale = 2, nullable = false)
+    @Column(name = "TOTALE", nullable = false)
     private Double totale;
 
     public void addDettaglio(DettaglioOrdine det) {
