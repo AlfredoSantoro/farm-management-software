@@ -11,7 +11,7 @@ import java.time.LocalDate;
 public class Lotto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id; // Surrogate key per semplicità
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,7 +41,7 @@ public class Lotto {
     @Column(name = "numero_morti")
     private Integer numeroMorti = 0;
 
-    @Version
+/*    @Version
     @Column(name = "VERSION")
-    private Long version;
+    private Long version;*/
 }

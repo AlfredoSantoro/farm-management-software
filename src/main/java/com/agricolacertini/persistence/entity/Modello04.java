@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 public class Modello04 {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "ID_MODELLO")
     private Long id;
 

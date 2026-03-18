@@ -13,6 +13,7 @@ public interface OrdineMapper {
     // create
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "cliente", ignore = true)
+    @Mapping(target = "dettagli", ignore = true)
     Ordine toEntity(OrdineCreateRequest dto);
 
     // update: aggiorno i campi base, non i dettagli

@@ -24,6 +24,7 @@ public interface LottoMapper {
     @Mapping(source = "animale.razza", target = "razza")
     @Mapping(source = "animale.colore", target = "colore")
     @Mapping(source = "fornitore.codiceProvenienza", target = "codiceProvenienza")
+    @Mapping(source = "fornitore.id", target = "fornitoreId")
     LottiLocaleDTO toLottiLocaleDTO(Lotto entity);
 
     Lotto toEntity(LottoDtoMapperInput dto);

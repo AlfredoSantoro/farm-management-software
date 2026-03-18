@@ -62,7 +62,10 @@ public class OrdineService {
         // gestione lotti e dettagli ordine
         this.manageLottiAndDettagliOrdine(request.getDettagli(), ordine, totaleOrdine);
         // set totale ordine
-        ordine.setTotale(totaleOrdine.doubleValue());
+        if (request.getSpesaMangime() != null)
+            ordine.setTotale(request.getSpesaMangime().doubleValue() + totaleOrdine.doubleValue());
+        if (request.getSpesaScatole() != null)
+            ordine.setTotale(ordine.getTotale() + request.getSpesaScatole().doubleValue());
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
     }

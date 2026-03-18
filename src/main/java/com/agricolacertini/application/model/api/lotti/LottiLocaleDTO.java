@@ -15,6 +15,7 @@ public class LottiLocaleDTO {
     private Long idAnimale;
     private String razza;
     private String colore;
+    private Long fornitoreId;
     private String codiceProvenienza;
     private LocalDate dataDiNascita;
     private BigDecimal prezzoUnitario;

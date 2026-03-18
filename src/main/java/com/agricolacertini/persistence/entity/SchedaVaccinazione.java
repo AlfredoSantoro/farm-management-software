@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 public class SchedaVaccinazione {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "ID_SCHEDA_VACCINAZIONE")
     private Long id;
 
