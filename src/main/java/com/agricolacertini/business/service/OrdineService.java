@@ -71,7 +71,7 @@ public class OrdineService {
     }
 
     @Transactional
-    public OrdineResponse updateOrdine(Long id, OrdineUpdateRequest request) {
+    public void updateOrdine(Long id, OrdineUpdateRequest request) {
         // check ordine esistente
         Ordine ordine = this.findById(id);
         // check cliente esistente
@@ -89,7 +89,6 @@ public class OrdineService {
         ordine.setTotale(totaleOrdine.doubleValue());
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
-        return ordineMapper.toOrdineResponse(ordine, ordine.getDettagli());
     }
 
     @Transactional
@@ -102,9 +101,13 @@ public class OrdineService {
     @Transactional(readOnly = true)
     public OrdineResponse getOrdine(Long id) {
         Ordine ordine = this.findById(id);
-
         List<DettaglioOrdine> dettagli = dettaglioOrdineRepository.findByOrdineId(id);
-        return ordineMapper.toOrdineResponse(ordine, dettagli);
+        OrdineResponse ordineResponse = ordineMapper.toOrdineResponse(ordine);
+        ordineResponse.setDettagli(dettagli
+                .stream()
+                .map(this.ordineMapper::toDettaglioResponse)
+                .toList());
+        return ordineResponse;
     }
 
     protected Ordine findById(Long id) {

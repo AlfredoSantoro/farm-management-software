@@ -46,10 +46,11 @@ public class OrdineRestController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<OrdineResponse> updateOrdine(
+    public ResponseEntity<?> updateOrdine(
             @PathVariable Long id,
             @RequestBody @Valid OrdineUpdateRequest request) {
-        return ResponseEntity.ok(this.ordineService.updateOrdine(id, request));
+        this.ordineService.updateOrdine(id, request);
+        return ResponseEntity.ok().build();
     }
 
     @PatchMapping("/{id}")

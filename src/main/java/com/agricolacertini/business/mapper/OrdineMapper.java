@@ -24,14 +24,28 @@ public interface OrdineMapper {
     @Mapping(target = "ordine", ignore = true)
     DettaglioOrdine toDettaglioEntity(DettaglioOrdineRequest dto);
 
+    @Mapping(target = "ordine", ignore = true)
+    @Mapping(target = "lotto", ignore = true)
+    @Mapping(target = "idLotto", source = "lotto.id")
+    @Mapping(target = "idLocale", source = "lotto.locale.id")
+    @Mapping(target = "nomeLocale", source = "lotto.locale.nome")
+    @Mapping(target = "idAnimale", source = "lotto.animale.id")
+    @Mapping(target = "idFornitore", source = "lotto.fornitore.id")
+    @Mapping(target = "dataDiNascita", source = "lotto.dataDiNascita")
+    @Mapping(target = "codiceProvenienza", source = "lotto.fornitore.codiceProvenienza")
+    @Mapping(target = "descrizioneAnimale", source = "lotto.animale.razza")
+    @Mapping(target = "venditaType", conditionExpression = "java(peso != null ? VenditaType.AL_KG : VenditaType.PER_UNITA)")
     DettaglioOrdineResponse toDettaglioResponse(DettaglioOrdine entity);
 
     List<DettaglioOrdineResponse> toDettaglioResponseList(List<DettaglioOrdine> entities);
 
-    // response singolo ordine
-    @Mapping(target = "dettagli", ignore = true) // settiamo dopo
-    OrdineResponse toOrdineResponse(Ordine ordine,
-                                    List<DettaglioOrdine> dettagli);
+    @Mapping(target = "dettagli", ignore = true)
+    @Mapping(target = "idCliente", source = "cliente.id")
+    @Mapping(target = "clienteInfo", source = "cliente.name + ' ' + cliente.surname + ' - ' + cliente.address")
+    @Mapping(target = "totaleScatole", source = "spesaScatole")
+    @Mapping(target = "totaleMangime", source = "spesaMangime")
+    @Mapping(target = "totaleOrdine", source = "totale")
+    OrdineResponse toOrdineResponse(Ordine ordine);
 
     OrdineListItemResponse toOrdineListItem(Ordine ordine);
 }
