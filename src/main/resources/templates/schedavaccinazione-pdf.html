@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        @page {
+            margin: 10mm 10mm 15mm 10mm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            color: #000;
+        }
+
+        .doc-container {
+            border: 4px solid #000;
+            padding: 6px 8px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .underline {
+            text-decoration: underline;
+        }
+
+        .mt-4 {
+            margin-top: 4px;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .mb-4 {
+            margin-bottom: 4px;
+        }
+
+        .header-title {
+            font-size: 16pt;
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .header-subtitle {
+            font-size: 10pt;
+            color: #0044cc;
+        }
+
+        .header-info {
+            font-size: 9pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tbl,
+        .tbl th,
+        .tbl td {
+            border: 1px solid #000;
+        }
+
+        .tbl th,
+        .tbl td {
+            padding: 2px 4px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            text-align: center;
+            border-top: 2px solid #000;
+            border-bottom: 2px solid #000;
+            padding: 2px 0;
+            margin-top: 6px;
+            margin-bottom: 2px;
+        }
+
+        .vaccinati-title {
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .vaccinati-subtitle {
+            font-size: 11pt;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .box {
+            border: 2px solid #000;
+            padding: 4px;
+        }
+
+        .box-title {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .totale-box {
+            border: 2px solid #000;
+            padding: 6px;
+            font-weight: bold;
+            font-size: 12pt;
+            text-align: center;
+        }
+
+        .small-text {
+            font-size: 8pt;
+        }
+
+        .mt-12 {
+            margin-top: 12px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="doc-container">
+
+    <!-- HEADER AZIENDA -->
+    <div class="text-center">
+        <div class="header-title">
+            AZIENDA AGRICOLA CERTINI
+        </div>
+        <div class="header-subtitle">
+            Via Vecchia Consortile, 6 &nbsp; CAP 84080 &nbsp; Capezzano di Pellezzano (SA)
+        </div>
+        <div class="header-info">
+            Tel : 089 27 13 92 - Partita I.V.A. 05697850658 &nbsp;
+            CODICE AZIENDALE : IT09OSA028
+        </div>
+        <div class="header-info">
+            ora legale: Lun.-Ven. 16:00-19:00 &nbsp;&nbsp;
+            ora solare: Lun.-Ven. 15:30-18:30 &nbsp;&nbsp;
+            <span class="bold">Sab. 9:00-13:00</span>
+        </div>
+    </div>
+
+    <!-- BLOCCO CLIENTE -->
+    <div class="mt-8">
+        <table class="tbl">
+            <tr>
+                <td class="bold" style="width: 18%;">Cognome e Nome</td>
+                <td style="width: 32%;" th:text="${ordine.clienteNomeCompleto}">Rossi Mario</td>
+                <td class="bold" style="width: 12%;">Indirizzo</td>
+                <td style="width: 38%;" th:text="${ordine.clienteIndirizzo}">Corso Garibaldi N 13</td>
+            </tr>
+            <tr>
+                <td class="bold">Comune</td>
+                <td th:text="${ordine.clienteComune}">Cava dei Tirreni</td>
+                <td class="bold">Prov.</td>
+                <td th:text="${ordine.clienteProvincia}">SA</td>
+            </tr>
+            <tr>
+                <td class="bold">N. Telefono</td>
+                <td th:text="${ordine.clienteTelefono}">089 412277</td>
+                <td class="bold">Data di acquisto</td>
+                <td th:text="${ordine.data}">20/03/26</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- DETTAGLIO ANIMALI + COSTI -->
+    <div class="section-title mt-8">
+        DETTAGLIO ANIMALI
+    </div>
+
+    <table class="tbl">
+        <thead>
+        <tr>
+            <th style="width: 8%;">quantità</th>
+            <th style="width: 14%;">razza</th>
+            <th style="width: 12%;">data di nascita</th>
+            <th style="width: 6%;">loc</th>
+            <th style="width: 14%;">specie</th>
+            <th style="width: 14%;">cod. provenienza</th>
+            <th style="width: 8%;">costo/kg</th>
+            <th style="width: 8%;">peso(kg)</th>
+            <th style="width: 8%;">totale</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${ordine.dettagli}">
+            <td class="text-right" th:text="${d.quantita}">25</td>
+            <td th:text="${d.razza}">BIANCO</td>
+            <td class="text-center" th:text="${d.dataNascita}">15/03/26</td>
+            <td class="text-center" th:text="${d.locale}">S1</td>
+            <td th:text="${d.specie}">gallus gallus</td>
+            <td th:text="${d.codiceProvenienza}">023PD017</td>
+            <td class="text-right"
+                th:text="${#numbers.formatDecimal(d.costoKg, 1, 'POINT', 2, 'POINT')}">
+                4,50
+            </td>
+            <td class="text-right"
+                th:text="${#numbers.formatDecimal(d.peso, 1, 'POINT', 2, 'POINT')}">
+                71
+            </td>
+            <td class="text-right"
+                th:text="${#numbers.formatDecimal(d.totaleRiga, 1, 'POINT', 2, 'POINT')}">
+                319,50
+            </td>
+        </tr>
+        <!-- righe vuote per riempire la tabella -->
+        <tr th:if="${#lists.isEmpty(ordine.dettagli)}">
+            <td colspan="10">&nbsp;</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- VACCINATI PER -->
+    <div class="vaccinati-title">
+        Vaccinati per:
+    </div>
+    <div class="vaccinati-subtitle">
+    <span th:text="${ordine.vaccinazioniDescrizione}">
+      DOPPIA MAREK - GUMBORO - P.PESTE - BRONCHITE INFETTIVA
+    </span>
+    </div>
+
+    <!-- RIEPILOGO COSTI -->
+    <div class="mt-12">
+        <table style="width:100%;">
+            <tr>
+                <!-- Spesa animali -->
+                <td style="width: 25%; vertical-align: top;">
+                    <div class="box">
+                        <div class="box-title">SPESA ANIMALI</div>
+                        <div class="small-text">Totale spesa animali</div>
+                        <div class="totale-box" style="font-size: 11pt; margin-top: 4px;">
+                            € <span th:text="${#numbers.formatDecimal(ordine.totaleAnimali, 1, 'POINT', 2, 'POINT')}">319,50</span>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Mangime -->
+                <td style="width: 35%; vertical-align: top; padding: 0 4px;">
+                    <div class="box">
+                        <div class="box-title">MANGIME</div>
+                        <table class="tbl small-text">
+                            <thead>
+                            <tr>
+                                <th>Kg</th>
+                                <th>Prezzo/kg</th>
+                                <th>Totale</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${ordine.mangimi}">
+                                <td class="text-right" th:text="${m.kg}">0</td>
+                                <td class="text-right"
+                                    th:text="${#numbers.formatDecimal(m.prezzoKg, 1, 'POINT', 2, 'POINT')}">
+                                    0,00
+                                </td>
+                                <td class="text-right"
+                                    th:text="${#numbers.formatDecimal(m.totale, 1, 'POINT', 2, 'POINT')}">
+                                    0,00
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(ordine.mangimi)}">
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </td>
+
+                <!-- Scatole -->
+                <td style="width: 20%; vertical-align: top; padding-right: 4px;">
+                    <div class="box">
+                        <div class="box-title">SCATOLE</div>
+                        <table class="tbl small-text">
+                            <thead>
+                            <tr>
+                                <th>n°</th>
+                                <th>Prezzo</th>
+                                <th>Totale</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${ordine.scatole}">
+                                <td class="text-right" th:text="${s.quantita}">6</td>
+                                <td class="text-right"
+                                    th:text="${#numbers.formatDecimal(s.prezzoUnitario, 1, 'POINT', 2, 'POINT')}">
+                                    1,50
+                                </td>
+                                <td class="text-right"
+                                    th:text="${#numbers.formatDecimal(s.totale, 1, 'POINT', 2, 'POINT')}">
+                                    9,00
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(ordine.scatole)}">
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </td>
+
+                <!-- Totale ordine -->
+                <td style="width: 20%; vertical-align: top;">
+                    <div class="box">
+                        <div class="box-title">TOT IMPORTO</div>
+                        <div class="totale-box">
+                            € <span th:text="${#numbers.formatDecimal(ordine.totaleOrdine, 1, 'POINT', 2, 'POINT')}">328,50</span>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- TESTO LEGALE + DOC NUM -->
+    <div class="mt-12 small-text text-center">
+        <div>
+            CON QUESTO CERTIFICATO GARANTIAMO CHE TUTTI GLI ANIMALI ALL'ATTO DELLA VENDITA
+        </div>
+        <div class="bold underline">
+            SONO PERFETTAMENTE SANI.
+        </div>
+        <div>
+            CI DECLINIAMO DA OGNI RESPONSABILITÀ DERIVANTE DA UN TRASPORTO NON IDONEO.
+        </div>
+    </div>
+
+    <div class="mt-8 small-text">
+        Doc NUM
+        <span class="bold" th:text="${ordine.numeroDocumento}">4994</span>
+    </div>
+
+</div>
+
+</body>
+</html>
