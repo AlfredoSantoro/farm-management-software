@@ -18,6 +18,10 @@ public interface OrdineMapper {
 
     // update: aggiorno i campi base, non i dettagli
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "dettagli", ignore = true)
+    @Mapping(target = "cliente", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "totale", ignore = true)
     void updateOrdineFromDto(OrdineUpdateRequest dto, @MappingTarget Ordine entity);
 
     @Mapping(target = "lotto", ignore = true)
