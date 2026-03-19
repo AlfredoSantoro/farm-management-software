@@ -15,7 +15,6 @@ public class OrdineResponse {
     private Long id;
     private LocalDate data;
     private Long idCliente;
-    private String clienteInfo; // nome + cognome + indirizzo
     private String noteOrdine;
     private String noteScatole;
     private String noteMangime;
