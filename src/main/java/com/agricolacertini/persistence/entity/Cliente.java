@@ -20,6 +20,8 @@ public class Cliente {
     private String cognome;
     @Column(name = "CELLULARE", nullable = false)
     private String cellulare;
+    @Column(name = "TELEFONO", nullable = false)
+    private String telefono;
     @Column(name = "CODICE_FISCALE", unique = true)
     private String codiceFiscale;
     @Column(name = "INDIRIZZO", nullable = false)
@@ -36,6 +38,17 @@ public class Cliente {
     private Boolean eliminato = false;
 
     public Cliente() {}
+
+    public Cliente(String nome, String cognome, String indirizzo, String cellulare, String telefono, String codiceIdentificativoAsl, String provincia, String comune) {
+        this.nome = nome;
+        this.cognome = cognome;
+        this.indirizzo = indirizzo;
+        this.cellulare = cellulare;
+        this.telefono = telefono;
+        this.codiceIdentificativoAsl = codiceIdentificativoAsl;
+        this.provincia = provincia;
+        this.comune = comune;
+    }
 
     @Override
     public boolean equals(Object o) {

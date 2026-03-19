@@ -1,10 +1,12 @@
 package com.agricolacertini.application.rest;
 
 import com.agricolacertini.application.model.domain.DocumentDto;
-import com.agricolacertini.application.model.domain.DocumentoGenerationResult;
 import com.agricolacertini.application.model.domain.DocumentoType;
 import com.agricolacertini.business.service.DocumentoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,11 +24,21 @@ public class DocumentoRestController {
     }
 
     @PostMapping("/{type}")
-    public ResponseEntity<DocumentoGenerationResult> generaDocumento(
+    public ResponseEntity<byte[]> generaDocumento(
             @PathVariable DocumentoType type,
             @RequestParam("ordineId") Long ordineId) {
-        DocumentoGenerationResult res = documentoService.generaDocumento(type, ordineId);
-        return ResponseEntity.ok(res);
+        byte[] pdf = documentoService.generaDocumento(type, ordineId);
+        String filename = type.name() + "_" + ordineId + ".pdf";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(
+                ContentDisposition.attachment()
+                        .filename(filename)
+                        .build()
+        );
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdf);
     }
 
     @GetMapping("/{ordineId}")

@@ -1,20 +1,26 @@
 package com.agricolacertini.business.service;
 
 
-import com.agricolacertini.application.model.domain.DocumentDto;
-import com.agricolacertini.application.model.domain.DocumentoGenerationResult;
-import com.agricolacertini.application.model.domain.DocumentoType;
+import com.agricolacertini.application.model.domain.*;
+import com.agricolacertini.business.util.Parser;
 import com.agricolacertini.persistence.entity.Modello04;
 import com.agricolacertini.persistence.entity.Ordine;
 import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class DocumentoService {
@@ -22,42 +28,117 @@ public class DocumentoService {
     private final OrdineService ordineService;
     private final Modello04Repository modello04Repository;
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
+    private final TemplateEngine templateEngine;
 
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
+                            TemplateEngine templateEngine,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
+        this.templateEngine = templateEngine;
     }
 
-    // stub: qui un domani chiamerai il microservizio esterno e Blob Storage
     @Transactional
-    public DocumentoGenerationResult generaDocumento(DocumentoType type, Long ordineId) {
+    public byte[] generaDocumento(DocumentoType type, Long ordineId) {
 
+        // check ordine
         Ordine ordine = this.ordineService.findById(ordineId);
-        String fileName = type.name() + "_ORDINE_" + ordine.getId() + ".pdf";
-        String fileUrl = "https://blob.example.com/container/" + fileName;
-        DocumentoGenerationResult result = new DocumentoGenerationResult();
-        result.setNomeFile(fileName);
-        result.setBlobUrl(fileUrl);
 
+        // check se i documenti esistono già per l'ordine, se sì throw exception TODO
+
+        // get info documento (nome file, url blob)
+        DocumentoGenerationResult result = this.getInfoDocument(type, ordineId);
+
+        Long numeroDocumento;
+
+        // salva info documento su db
         if (type == DocumentoType.MODELLO04) {
             Modello04 m = new Modello04();
             m.setOrdine(ordine);
             m.setNomeFile(result.getNomeFile());
             m.setBlobUrl(result.getBlobUrl());
-            modello04Repository.save(m);
+            var entity = modello04Repository.save(m);
+            numeroDocumento = entity.getId();
         } else {
             SchedaVaccinazione s = new SchedaVaccinazione();
             s.setOrdine(ordine);
             s.setNomeFile(result.getNomeFile());
             s.setBlobUrl(result.getBlobUrl());
-            schedaVaccinazioneRepository.save(s);
+            var entity = schedaVaccinazioneRepository.save(s);
+            numeroDocumento = entity.getId();
         }
 
+        // genera documento pdf
+        byte[] pdfContent = this.generaPdf(ordine, numeroDocumento);
+
+        // salva pdfContent su blob storage TODO
+
+        return pdfContent;
+    }
+
+    private DocumentoGenerationResult getInfoDocument(DocumentoType type, Long ordineId) {
+        String fileName = type.name().toLowerCase() + "_ORDINE_" + ordineId + ".pdf";
+        String fileUrl = "https://blob.example.com/container/" + fileName;
+        DocumentoGenerationResult result = new DocumentoGenerationResult();
+        result.setNomeFile(fileName);
+        result.setBlobUrl(fileUrl);
         return result;
+    }
+
+    private byte[] generaPdf(Ordine ordine, Long numeroDocumento) {
+        SchedaVaccinazioneDto schedaVaccinazioneDto = this.mapToSchedaVaccinazioneDto(ordine, numeroDocumento);
+        Context context = new Context(Locale.ITALY);
+        context.setVariable("ordine", schedaVaccinazioneDto);
+
+        String html = this.templateEngine.process("schedavaccinazione-pdf", context);
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.useFastMode();
+            builder.withHtmlContent(html, null);
+            builder.toStream(baos);
+            builder.run();
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Errore generazione PDF ordine", e);
+        }
+    }
+
+    private SchedaVaccinazioneDto mapToSchedaVaccinazioneDto(Ordine ordine, Long numeroDocumento) {
+        SchedaVaccinazioneDto dto = new SchedaVaccinazioneDto();
+        dto.setClienteNomeCompleto(ordine.getCliente().getNome() + " " + ordine.getCliente().getCognome());
+        dto.setClienteIndirizzo(ordine.getCliente().getIndirizzo());
+        dto.setClienteComune(ordine.getCliente().getComune());
+        dto.setClienteProvincia(ordine.getCliente().getProvincia());
+        dto.setClienteTelefono(ordine.getCliente().getTelefono());
+        dto.setDataAcquisto(ordine.getData().toString());
+        dto.setDettagli(ordine.
+                getDettagli()
+                .stream()
+                .map(dettaglioOrdine -> SchedaVaccinazioneDettagliDto
+                        .builder()
+                        .quantita(dettaglioOrdine.getQuantita())
+                        .coloreAnimale(dettaglioOrdine.getLotto().getAnimale().getColore())
+                        .razzaAnimale(dettaglioOrdine.getLotto().getAnimale().getRazza())
+                        .dataNascita(dettaglioOrdine.getLotto().getDataDiNascita().toString())
+                        .nomeLocale(dettaglioOrdine.getLotto().getLocale().getNome())
+                        .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
+                        .prezzo(dettaglioOrdine.getPrezzoUnitario())
+                        .peso(dettaglioOrdine.getPeso())
+                        .totaleRiga(dettaglioOrdine.getPrezzoUnitario()
+                                .multiply(dettaglioOrdine.getPeso() != null ? dettaglioOrdine.getPeso() : BigDecimal.valueOf(dettaglioOrdine.getQuantita())))
+                        .build())
+                .toList());
+        dto.setTotaleSpesaAnimali(dto.getDettagli().stream().map(SchedaVaccinazioneDettagliDto::getTotaleRiga).reduce(BigDecimal.ZERO, BigDecimal::add));
+        dto.setMangimi(Parser.parseNoteMangime(ordine.getNoteMangime()));
+        dto.setScatole(Parser.parseNoteScatole(ordine.getNoteScatole()));
+        dto.setTotaleOrdine(dto.getTotaleSpesaAnimali().add(dto.getMangimi().stream().map(Mangime::getTotale).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .add(dto.getScatole().stream().map(Scatole::getTotale).reduce(BigDecimal.ZERO, BigDecimal::add)));
+        dto.setNumeroDocumento(numeroDocumento);
+        return dto;
     }
 
     public List<DocumentDto> getDocumentiPerOrdine(Long ordineId) {
