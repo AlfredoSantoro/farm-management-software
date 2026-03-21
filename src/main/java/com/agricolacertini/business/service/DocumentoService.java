@@ -72,7 +72,7 @@ public class DocumentoService {
         }
 
         // genera documento pdf
-        byte[] pdfContent = this.generaPdf(ordine, numeroDocumento);
+        byte[] pdfContent = this.generaPdf(ordine, numeroDocumento, type);
 
         // salva pdfContent su blob storage TODO
 
@@ -88,12 +88,29 @@ public class DocumentoService {
         return result;
     }
 
-    private byte[] generaPdf(Ordine ordine, Long numeroDocumento) {
-        SchedaVaccinazioneDto schedaVaccinazioneDto = this.mapToSchedaVaccinazioneDto(ordine, numeroDocumento);
+    private byte[] generaPdf(Ordine ordine, Long numeroDocumento, DocumentoType type) {
+        final String templateName = type == DocumentoType.MODELLO04 ? "modello4-pdf" : "schedavaccinazione-pdf";
         Context context = new Context(Locale.ITALY);
-        context.setVariable("ordine", schedaVaccinazioneDto);
 
-        String html = this.templateEngine.process("schedavaccinazione-pdf", context);
+        if (DocumentoType.SCHEDAVACCINAZIONE.equals(type)) {
+            final SchedaVaccinazioneDto schedaVaccinazioneDto = this.mapToSchedaVaccinazioneDto(ordine, numeroDocumento);
+            context.setVariable("ordine", schedaVaccinazioneDto);
+        } else {
+            final Modello4DTO modello4 = new Modello4DTO();
+            modello4.setProgressivo(numeroDocumento);
+            modello4.setRigheAnimali(ordine.getDettagli()
+                    .stream()
+                    .map(dettaglioOrdine -> Modello4RigheAnimaliDto
+                            .builder()
+                            .quantita(dettaglioOrdine.getQuantita())
+                            .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
+                            .build())
+                    .toList());
+            context.setVariable("modello4", modello4);
+        }
+
+
+        String html = this.templateEngine.process(templateName, context);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
