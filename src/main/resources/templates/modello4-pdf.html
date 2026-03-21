@@ -84,11 +84,11 @@
         }
 
         .small-text {
-            font-size: 1em;
+            font-size: 1.2em;
         }
 
         .header-title {
-            font-size: 12pt;
+            font-size: 2em;
             font-weight: bold;
             text-align: center;
             margin-bottom: 2px;
@@ -104,23 +104,23 @@
     <div class="header-title">
         DICHIARAZIONE DI PROVENIENZA DEGLI ANIMALI
     </div>
-    <div class="text-center">
+    <div class="text-center" style="font-size: 1.5em">
         Regione Campania ASL SA2
     </div>
 
     <div>
         <p>
-            <span class="bold" style="font-size: 1.5em">MODELLO 4 </span>
-            <span class="bold" style="width: 30%; font-size: 1.2em; margin-left: 1em;" th:text="${modello4.serie}"> Serie  5</span>
-            <span class="bold" style="width: 22%; font-size: 1.2em; margin-left: 1em;"
+            <span class="bold" style="font-size: 1.5em">MODELLO 4 </span> <br>
+            <span class="bold" style="width: 30%; font-size: 1em" th:text="${modello4.serie}"> Serie  5</span>
+            <span class="bold" style="width: 22%; font-size: 1em;"
                   th:text="${modello4.progressivo}"> num.  136</span>
         </p>
     </div>
 
     <!-- PARTE TESTUALE FISSA + RIFERIMENTI AZIENDA -->
-    <div class="mt-8">
-        <div class="bold">IDENTIFICAZIONE</div>
-        <div class="small-text mt-4 bold">
+    <div style="margin-top: 1.5em">
+        <div class="bold" style="font-size: 1.5em">IDENTIFICAZIONE</div>
+        <div class="small-text mt-4">
             Il sottoscritto <span th:text="${azienda.titolareNome}">Certini Davide</span>, in qualità di detentore degli
             animali dell'azienda sita in
             <span th:text="${azienda.indirizzo}">Via Vecchia Consortile</span>
@@ -130,7 +130,7 @@
             registrato presso la A.S.L. SA 2 di Salerno.
         </div>
 
-        <div class="mt-4">
+        <div class="mt-4 small-text">
             Dichiara che i seguenti animali:
         </div>
     </div>
@@ -173,7 +173,7 @@
 
     <!-- DATI DESTINATARIO -->
     <div class="mt-12">
-        <div class="bold">DESTINAZIONE</div>
+        <div class="bold" style="font-size: 1.5em">DESTINAZIONE</div>
         <div class="mt-4 small-text">
             Gli animali sono destinati all'allevamento rurale del Sig. <span class="bold"
                                                                              th:text="${cliente.nomeCompleto}">Faiella Antonio</span>
@@ -181,7 +181,7 @@
         </div>
         <table class="tbl mt-4">
             <tr>
-                <td class="bold" style="width: 25%;">Cognome e Nome</td>
+                <td class="bold">Cognome e Nome</td>
                 <td style="width: 75%;" th:text="${cliente.nomeCompleto}">Faiella Antonio</td>
             </tr>
             <tr>
@@ -193,7 +193,7 @@
                 <td th:text="${ordine.data}">17/02/2022</td>
             </tr>
         </table>
-    </div>
+    </div class="mt-12">
 
     <div class="mt-8 small-text">
         TRASPORTO A CURA DEL DESTINATARIO
