@@ -20,7 +20,7 @@ public class Cliente {
     private String cognome;
     @Column(name = "CELLULARE", nullable = false)
     private String cellulare;
-    @Column(name = "TELEFONO", nullable = false)
+    @Column(name = "TELEFONO")
     private String telefono;
     @Column(name = "CODICE_FISCALE", unique = true)
     private String codiceFiscale;
