@@ -24,6 +24,8 @@ public class Cliente {
     private String telefono;
     @Column(name = "CODICE_FISCALE", unique = true)
     private String codiceFiscale;
+    @Column(name = "EMAIL")
+    private String email;
     @Column(name = "INDIRIZZO", nullable = false)
     private String indirizzo;
     @Column(name = "PROV", nullable = false)

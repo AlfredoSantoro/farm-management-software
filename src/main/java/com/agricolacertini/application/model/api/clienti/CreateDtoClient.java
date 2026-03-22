@@ -11,4 +11,5 @@ public class CreateDtoClient extends ClientBaseDto {
     private String codiceFiscale;
     private LocalDate dataNascita;
     private String codiceIdentificativoAsl;
+    private String email;
 }
