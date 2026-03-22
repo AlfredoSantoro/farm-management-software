@@ -110,10 +110,10 @@
 
     <div>
         <p>
-            <span class="bold" style="font-size: 1.5em">MODELLO 4 </span> <br>
-            <span class="bold" style="width: 30%; font-size: 1em" th:text="${modello4.serie}"> Serie  5</span>
-            <span class="bold" style="width: 22%; font-size: 1em;"
-                  th:text="${modello4.progressivo}"> num.  136</span>
+            <span class="bold" style="font-size: 1.5em">MODELLO 4 </span> <br/>
+            Serie <span class="bold" style="width: 30%; font-size: 1em" th:text="${modello4.serie}"> 5 </span>
+            num. <span class="bold" style="width: 22%; font-size: 1em;"
+                       th:text="${modello4.progressivo}"> 136 </span>
         </p>
     </div>
 
@@ -121,12 +121,12 @@
     <div style="margin-top: 1.5em">
         <div class="bold" style="font-size: 1.5em">IDENTIFICAZIONE</div>
         <div class="small-text mt-4">
-            Il sottoscritto <span th:text="${azienda.titolareNome}">Certini Davide</span>, in qualità di detentore degli
+            Il sottoscritto <span>Certini Davide</span>, in qualità di detentore degli
             animali dell'azienda sita in
-            <span th:text="${azienda.indirizzo}">Via Vecchia Consortile</span>
-            - <span th:text="${azienda.comune}">Pellezzano</span> -
-            (<span th:text="${azienda.provincia}">SA</span>) con codice di azienda :
-            <span th:text="${azienda.codiceAzienda}">IT090 SA 028</span>
+            <span>Via Vecchia Consortile</span>
+            - <span>Pellezzano</span> -
+            (<span>SA</span>) con codice di azienda :
+            <span>IT090 SA 028</span>
             registrato presso la A.S.L. SA 2 di Salerno.
         </div>
 
@@ -150,15 +150,8 @@
             <tr th:each="r : ${modello4.righeAnimali}">
                 <td th:text="${r.specie}">GALLUS GALLUS</td>
                 <td class="text-center" th:text="${r.quantita}">25</td>
-                <td th:text="${r.contenitori}">Scatole di cartone</td>
+                <td>Scatole di cartone</td>
                 <td th:text="${r.codiceProvenienza}">023PD017</td>
-            </tr>
-            <!-- righe vuote di riempimento -->
-            <tr th:each="i : ${#numbers.sequence(righeAnimali.size() + 1, 4)}">
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
             </tr>
             </tbody>
         </table>
@@ -176,24 +169,24 @@
         <div class="bold" style="font-size: 1.5em">DESTINAZIONE</div>
         <div class="mt-4 small-text">
             Gli animali sono destinati all'allevamento rurale del Sig. <span class="bold"
-                                                                             th:text="${cliente.nomeCompleto}">Faiella Antonio</span>
-            Comune di <span class="bold" th:text="${cliente.comune}">Cava Dei Tirreni</span>
+                                                                             th:text="${modello4.nomeCompletoCliente}">Faiella Antonio</span>
+            Comune di <span class="bold" th:text="${modello4.comuneCliente}">Cava Dei Tirreni</span>
         </div>
         <table class="tbl mt-4">
             <tr>
                 <td class="bold">Cognome e Nome</td>
-                <td style="width: 75%;" th:text="${cliente.nomeCompleto}">Faiella Antonio</td>
+                <td style="width: 75%;" th:text="${modello4.nomeCompletoCliente}">Faiella Antonio</td>
             </tr>
             <tr>
                 <td class="bold">Indirizzo</td>
-                <td th:text="${cliente.indirizzoCompleto}">Via Carlo Santoro N 13 SA</td>
+                <td th:text="${modello4.indirizzoCliente}">Via Carlo Santoro N 13 SA</td>
             </tr>
             <tr>
                 <td class="bold">Data di acquisto</td>
-                <td th:text="${ordine.data}">17/02/2022</td>
+                <td th:text="${modello4.dataOrdine}">17/02/2022</td>
             </tr>
         </table>
-    </div class="mt-12">
+    </div>
 
     <div class="mt-8 small-text">
         TRASPORTO A CURA DEL DESTINATARIO
@@ -201,7 +194,7 @@
 
     <div class="mt-8 small-text bold sottolineato">
         Gli animali sono stati regolarmente vaccinati per :
-        <span th:text="${ordine.vaccinazioniDescrizione}">
+        <span>
       Marek, Sindrome di New Castle, Gumboro, Bronchite infettiva.
     </span>
     </div>
@@ -211,13 +204,13 @@
     </div>
 
     <div class="mt-8 small-text">
-        Doc NUM <span class="bold" th:text="${ordine.numeroDocumento}">4994</span>
-        Rif <span th:text="${ordine.riferimento}">SC</span>
+        Doc NUM <span class="bold" th:text="${modello4.riferimentoOrdine}">4994</span>
+        Rif <span>SC</span>
     </div>
 
     <div class="mt-8 small-text text-right">
         Il detentore degli animali<br/>
-        <span class="bold" th:text="${azienda.titolareNome}">dott. Davide Certini</span>
+        <span class="bold">dott. Davide Certini</span>
     </div>
 
 </div>

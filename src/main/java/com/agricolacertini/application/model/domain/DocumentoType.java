@@ -1,7 +1,7 @@
 package com.agricolacertini.application.model.domain;
 
 public enum DocumentoType {
-    MODELLO04,
+    MODELLO4,
     SCHEDAVACCINAZIONE
 }
 

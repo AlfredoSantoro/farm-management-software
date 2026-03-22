@@ -11,5 +11,11 @@ import java.util.List;
 @NoArgsConstructor
 public class Modello4DTO {
     private Long progressivo;
+    private Long serie;
+    private Long riferimentoOrdine;
+    private String dataOrdine;
+    private String indirizzoCliente;
+    private String nomeCompletoCliente;
+    private String comuneCliente;
     private List<Modello4RigheAnimaliDto> righeAnimali;
 }

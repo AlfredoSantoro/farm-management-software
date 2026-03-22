@@ -18,11 +18,14 @@ public class Modello04 {
     @Column(name = "NOME_FILE", nullable = false, unique = true)
     private String nomeFile;
 
-    @Column(name = "SERIE", unique = true, nullable = false)
+    // TODO: verifica campo serie e progressivo
+    @Column(name = "SERIE")
     private String serie;
 
-    @Column(name = "PROGRESSIVO", unique = true, nullable = false)
-    private String progressivo;
+    @Column(name = "PROGRESSIVO",
+            insertable = false,
+            updatable = false)
+    private Long progressivo;
 
     @Column(name = "BLOB_URL", nullable = false, unique = true)
     private String blobUrl; // aggiunta per URL Blob

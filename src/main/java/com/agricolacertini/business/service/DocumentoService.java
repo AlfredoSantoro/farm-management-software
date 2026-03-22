@@ -9,6 +9,7 @@ import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,16 +30,19 @@ public class DocumentoService {
     private final Modello04Repository modello04Repository;
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
     private final TemplateEngine templateEngine;
+    private final EntityManager entityManager;
 
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             TemplateEngine templateEngine,
+                            EntityManager entityManager,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.templateEngine = templateEngine;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -47,36 +51,55 @@ public class DocumentoService {
         // check ordine
         Ordine ordine = this.ordineService.findById(ordineId);
 
-        // check se i documenti esistono già per l'ordine, se sì throw exception TODO
-
         // get info documento (nome file, url blob)
         DocumentoGenerationResult result = this.getInfoDocument(type, ordineId);
 
-        Long numeroDocumento;
+        Object contextObject;
 
-        // salva info documento su db
-        if (type == DocumentoType.MODELLO04) {
+        // TODO: aggiungere check esistenza sui documenti e nel caso, throw exception
+        if (type == DocumentoType.MODELLO4) {
             Modello04 m = new Modello04();
             m.setOrdine(ordine);
             m.setNomeFile(result.getNomeFile());
             m.setBlobUrl(result.getBlobUrl());
-            var entity = modello04Repository.save(m);
-            numeroDocumento = entity.getId();
+            var entity = modello04Repository.saveAndFlush(m);
+            // necessario per recuperare il progressivo generato da DB
+            this.entityManager.refresh(entity);
+            contextObject = this.getModello4DTO(entity, ordine);
         } else {
             SchedaVaccinazione s = new SchedaVaccinazione();
             s.setOrdine(ordine);
             s.setNomeFile(result.getNomeFile());
             s.setBlobUrl(result.getBlobUrl());
             var entity = schedaVaccinazioneRepository.save(s);
-            numeroDocumento = entity.getId();
+            contextObject = this.mapToSchedaVaccinazioneDto(ordine, entity.getId());
         }
 
         // genera documento pdf
-        byte[] pdfContent = this.generaPdf(ordine, numeroDocumento, type);
+        byte[] pdfContent = this.generaPdf(type, contextObject);
 
-        // salva pdfContent su blob storage TODO
-
+        // TODO salva pdfContent su blob storage
         return pdfContent;
+    }
+
+    private Modello4DTO getModello4DTO(Modello04 entity, Ordine ordine) {
+        final Modello4DTO modello4 = new Modello4DTO();
+        modello4.setSerie(5L);
+        modello4.setProgressivo(entity.getProgressivo());
+        modello4.setRiferimentoOrdine(ordine.getId());
+        modello4.setDataOrdine(ordine.getData().toString());
+        modello4.setIndirizzoCliente(ordine.getCliente().getIndirizzo());
+        modello4.setNomeCompletoCliente(ordine.getCliente().getNome() + " " + ordine.getCliente().getCognome());
+        modello4.setComuneCliente(ordine.getCliente().getComune());
+        modello4.setRigheAnimali(ordine.getDettagli()
+                .stream()
+                .map(dettaglioOrdine -> Modello4RigheAnimaliDto
+                        .builder()
+                        .quantita(dettaglioOrdine.getQuantita())
+                        .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
+                        .build())
+                .toList());
+        return modello4;
     }
 
     private DocumentoGenerationResult getInfoDocument(DocumentoType type, Long ordineId) {
@@ -88,27 +111,15 @@ public class DocumentoService {
         return result;
     }
 
-    private byte[] generaPdf(Ordine ordine, Long numeroDocumento, DocumentoType type) {
-        final String templateName = type == DocumentoType.MODELLO04 ? "modello4-pdf" : "schedavaccinazione-pdf";
+    private byte[] generaPdf(DocumentoType type, Object contextObject) {
+        final String templateName = type == DocumentoType.MODELLO4 ? "modello4-pdf" : "schedavaccinazione-pdf";
         Context context = new Context(Locale.ITALY);
 
         if (DocumentoType.SCHEDAVACCINAZIONE.equals(type)) {
-            final SchedaVaccinazioneDto schedaVaccinazioneDto = this.mapToSchedaVaccinazioneDto(ordine, numeroDocumento);
-            context.setVariable("ordine", schedaVaccinazioneDto);
+            context.setVariable("ordine", contextObject);
         } else {
-            final Modello4DTO modello4 = new Modello4DTO();
-            modello4.setProgressivo(numeroDocumento);
-            modello4.setRigheAnimali(ordine.getDettagli()
-                    .stream()
-                    .map(dettaglioOrdine -> Modello4RigheAnimaliDto
-                            .builder()
-                            .quantita(dettaglioOrdine.getQuantita())
-                            .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
-                            .build())
-                    .toList());
-            context.setVariable("modello4", modello4);
+            context.setVariable("modello4", contextObject);
         }
-
 
         String html = this.templateEngine.process(templateName, context);
 
