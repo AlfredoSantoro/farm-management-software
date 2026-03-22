@@ -57,6 +57,7 @@ public class DocumentoService {
         Object contextObject;
 
         // TODO: aggiungere check esistenza sui documenti e nel caso, throw exception
+        // TODO: capire come gestire modifica ai documenti
         if (type == DocumentoType.MODELLO4) {
             Modello04 m = new Modello04();
             m.setOrdine(ordine);
