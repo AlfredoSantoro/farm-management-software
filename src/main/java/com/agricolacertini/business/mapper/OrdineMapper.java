@@ -49,5 +49,7 @@ public interface OrdineMapper {
     @Mapping(target = "totaleOrdine", source = "totale")
     OrdineResponse toOrdineResponse(Ordine ordine);
 
-    OrdineListItemResponse toOrdineListItem(Ordine ordine);
+    @Mapping(target = "nomeCompletoCliente", expression = "java(ordine.getCliente().getNome() + \" \" + ordine.getCliente().getCognome())")
+    @Mapping(target = "indirizzoCliente", source = "cliente.indirizzo")
+    InfoOrdine toOrdineListItem(Ordine ordine);
 }

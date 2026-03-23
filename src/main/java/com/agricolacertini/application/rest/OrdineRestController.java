@@ -1,18 +1,19 @@
 package com.agricolacertini.application.rest;
 
+import com.agricolacertini.application.model.api.ordini.InfoOrdine;
 import com.agricolacertini.application.model.api.ordini.OrdineCreateRequest;
-import com.agricolacertini.application.model.api.ordini.OrdineListItemResponse;
 import com.agricolacertini.application.model.api.ordini.OrdineResponse;
 import com.agricolacertini.application.model.api.ordini.OrdineUpdateRequest;
 import com.agricolacertini.application.model.domain.OrdineType;
 import com.agricolacertini.business.service.OrdineService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/ordini")
@@ -33,9 +34,9 @@ public class OrdineRestController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<OrdineListItemResponse>> listOrdini(
+    public ResponseEntity<List<InfoOrdine>> listOrdini(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(this.ordineService.listOrdini(pageable));
     }

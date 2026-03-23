@@ -10,7 +10,6 @@ import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.OrdineRepository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -119,14 +118,14 @@ public class OrdineService {
     }
 
     @Transactional(readOnly = true)
-    public Page<OrdineListItemResponse> listOrdini(Pageable pageable) {
-        Page<Ordine> page = ordineRepository.findAll(pageable);
+    public List<InfoOrdine> listOrdini(Pageable pageable) {
+        List<Ordine> ordineList = ordineRepository.findAll();
 
-        return page.map(o -> {
+        return ordineList.stream().map(o -> {
             Modello04 m = modello04Repository.findByOrdineId(o.getId()).orElse(null);
             SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(o.getId()).orElse(null);
             return ordineMapper.toOrdineListItem(o);
-        });
+        }).toList();
     }
 
     private void manageLottiAndDettagliOrdine(List<DettaglioOrdineRequest> dettaglioOrdineRequests,
