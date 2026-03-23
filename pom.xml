@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.agricolacertini</groupId>
 	<artifactId>certini-lab</artifactId>
-    <version>0.0.2-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
 	<name>certini-lab</name>
 	<description>Back-end with REST API</description>
 	<url/>
