@@ -44,7 +44,7 @@ public class DocumentoRestController {
                 .body(pdf);
     }
 
-    @GetMapping("/{ordineId}")
+    @GetMapping("/{ordineId}/documenti-zip")
     public ResponseEntity<byte[]> getDocumentiPerOrdine(@PathVariable Long ordineId) throws IOException {
         DocumentDto documentDto = this.documentoService.getDocumentiPerOrdine(ordineId);
 
