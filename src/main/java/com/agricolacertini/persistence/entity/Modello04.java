@@ -27,8 +27,8 @@ public class Modello04 {
             updatable = false)
     private Long progressivo;
 
-    @Column(name = "BLOB_URL", nullable = false, unique = true)
-    private String blobUrl; // aggiunta per URL Blob
+    @Column(name = "BLOB_NAME", nullable = false, unique = true)
+    private String blobName;
 
     @OneToOne(optional = false)
     @JoinColumn(name = "ORDINE_ID", nullable = false, unique = true)

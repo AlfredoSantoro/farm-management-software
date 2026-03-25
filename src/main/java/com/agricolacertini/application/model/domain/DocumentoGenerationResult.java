@@ -9,6 +9,6 @@ import lombok.*;
 @Setter
 public class DocumentoGenerationResult {
     private String nomeFile;
-    private String blobUrl;
+    private String blobName;
 }
 

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DocumentDto {
-    private String type;
+    private byte[] modello4Pdf;
+    private byte[] schedaVaccinazionePdf;
     private String nomeFile;
-    private String blobUrl;
 }

@@ -10,7 +10,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @RestController
 @RequestMapping("/documenti")
@@ -42,8 +45,35 @@ public class DocumentoRestController {
     }
 
     @GetMapping("/{ordineId}")
-    public ResponseEntity<List<DocumentDto>> getDocumentiPerOrdine(@PathVariable Long ordineId) {
-        return ResponseEntity.ok(this.documentoService.getDocumentiPerOrdine(ordineId));
+    public ResponseEntity<byte[]> getDocumentiPerOrdine(@PathVariable Long ordineId) throws IOException {
+        DocumentDto documentDto = this.documentoService.getDocumentiPerOrdine(ordineId);
+
+        if (documentDto == null || (documentDto.getModello4Pdf() == null && documentDto.getSchedaVaccinazionePdf() == null)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+            if (documentDto.getModello4Pdf() != null) {
+                zos.putNextEntry(new ZipEntry("modello4.pdf"));
+                zos.write(documentDto.getModello4Pdf());
+                zos.closeEntry();
+            }
+            if (documentDto.getSchedaVaccinazionePdf() != null) {
+                zos.putNextEntry(new ZipEntry("scheda-vaccinazione.pdf"));
+                zos.write(documentDto.getSchedaVaccinazionePdf());
+                zos.closeEntry();
+            }
+        }
+
+        byte[] zipBytes = baos.toByteArray();
+
+        return ResponseEntity
+                .ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"documenti-ordine-" + ordineId + ".zip\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(zipBytes);
     }
 }
 

@@ -1,6 +1,5 @@
 package com.agricolacertini.business.service;
 
-
 import com.agricolacertini.application.model.domain.*;
 import com.agricolacertini.business.util.Parser;
 import com.agricolacertini.persistence.entity.Modello04;
@@ -8,9 +7,14 @@ import com.agricolacertini.persistence.entity.Ordine;
 import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
+import com.azure.core.util.BinaryData;
+import com.azure.storage.blob.BlobClient;
+import com.azure.storage.blob.BlobContainerClient;
+import com.azure.storage.blob.BlobServiceClient;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
@@ -19,8 +23,7 @@ import org.thymeleaf.context.Context;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
 import java.util.Locale;
 
 @Service
@@ -32,17 +35,24 @@ public class DocumentoService {
     private final TemplateEngine templateEngine;
     private final EntityManager entityManager;
 
+    @Value("${azure.storage.container-name}")
+    private String containerName;
+
+    private final BlobServiceClient blobServiceClient;
+
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             TemplateEngine templateEngine,
                             EntityManager entityManager,
+                            BlobServiceClient blobServiceClient,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.templateEngine = templateEngine;
         this.entityManager = entityManager;
+        this.blobServiceClient = blobServiceClient;
     }
 
     @Transactional
@@ -62,7 +72,7 @@ public class DocumentoService {
             Modello04 m = new Modello04();
             m.setOrdine(ordine);
             m.setNomeFile(result.getNomeFile());
-            m.setBlobUrl(result.getBlobUrl());
+            m.setBlobName(result.getBlobName());
             var entity = modello04Repository.saveAndFlush(m);
             // necessario per recuperare il progressivo generato da DB
             this.entityManager.refresh(entity);
@@ -71,7 +81,7 @@ public class DocumentoService {
             SchedaVaccinazione s = new SchedaVaccinazione();
             s.setOrdine(ordine);
             s.setNomeFile(result.getNomeFile());
-            s.setBlobUrl(result.getBlobUrl());
+            s.setBlobName(result.getBlobName());
             var entity = schedaVaccinazioneRepository.save(s);
             contextObject = this.mapToSchedaVaccinazioneDto(ordine, entity.getId());
         }
@@ -79,8 +89,19 @@ public class DocumentoService {
         // genera documento pdf
         byte[] pdfContent = this.generaPdf(type, contextObject);
 
-        // TODO salva pdfContent su blob storage
+        this.uploadToAzure(ordineId, pdfContent);
+
         return pdfContent;
+    }
+
+    private void uploadToAzure(Long ordineId, byte[] pdfContent) {
+        int year = LocalDate.now().getYear();     // 2026
+        int month = LocalDate.now().getMonthValue(); // 1..12
+        String blobName = String.format("%d/%02d/ordine-%d.pdf", year, month, ordineId); // 2026/02/ordine-123.pdf
+        BlobClient blobClient = this.blobServiceClient
+                .getBlobContainerClient(this.containerName)
+                .getBlobClient(blobName);
+        blobClient.upload(BinaryData.fromBytes(pdfContent), true);
     }
 
     private Modello4DTO getModello4DTO(Modello04 entity, Ordine ordine) {
@@ -105,10 +126,10 @@ public class DocumentoService {
 
     private DocumentoGenerationResult getInfoDocument(DocumentoType type, Long ordineId) {
         String fileName = type.name().toLowerCase() + "_ORDINE_" + ordineId + ".pdf";
-        String fileUrl = "https://blob.example.com/container/" + fileName;
+        String blobName = "vendite/2026" + fileName;
         DocumentoGenerationResult result = new DocumentoGenerationResult();
         result.setNomeFile(fileName);
-        result.setBlobUrl(fileUrl);
+        result.setBlobName(blobName);
         return result;
     }
 
@@ -170,21 +191,23 @@ public class DocumentoService {
         return dto;
     }
 
-    public List<DocumentDto> getDocumentiPerOrdine(Long ordineId) {
+    public DocumentDto getDocumentiPerOrdine(Long ordineId) {
         var modelloOpt = modello04Repository.findByOrdineId(ordineId);
         var schedaOpt = schedaVaccinazioneRepository.findByOrdineId(ordineId);
+        DocumentDto documentDto = new DocumentDto();
+        BlobContainerClient container = this.blobServiceClient.getBlobContainerClient(containerName);
 
-        if (modelloOpt.isEmpty() && schedaOpt.isEmpty()) {
-            throw new RuntimeException("Nessun documento trovato per l'ordine id: " + ordineId);
-        }
+        modelloOpt.ifPresent(m -> {
+            BlobClient blobClient = container.getBlobClient(m.getBlobName());
+            documentDto.setModello4Pdf(blobClient.downloadContent().toBytes());
+        });
 
-        List<DocumentDto> list = new ArrayList<>();
-        modelloOpt.ifPresent(m ->
-                list.add(new DocumentDto("MODELLO04", m.getNomeFile(), m.getBlobUrl())));
-        schedaOpt.ifPresent(s ->
-                list.add(new DocumentDto("SCHEDA_VACCINAZIONE", s.getNomeFile(), s.getBlobUrl())));
+        schedaOpt.ifPresent(s -> {
+            BlobClient blobClient = container.getBlobClient(s.getBlobName());
+            documentDto.setSchedaVaccinazionePdf(blobClient.downloadContent().toBytes());
+        });
 
-        return list;
+        return documentDto;
     }
 }
 

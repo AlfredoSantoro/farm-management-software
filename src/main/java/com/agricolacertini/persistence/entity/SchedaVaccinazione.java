@@ -18,8 +18,8 @@ public class SchedaVaccinazione {
     @Column(name = "NOME_FILE", nullable = false, unique = true)
     private String nomeFile;
 
-    @Column(name = "BLOB_URL", nullable = false, unique = true)
-    private String blobUrl;
+    @Column(name = "BLOB_NAME", nullable = false, unique = true)
+    private String blobName;
 
     @OneToOne(optional = false)
     @JoinColumn(name = "ORDINE_ID", nullable = false, unique = true)

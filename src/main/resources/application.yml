@@ -19,3 +19,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+azure:
+  storage:
+    connection-string: connectionstring
+    container-name: certini-container
