@@ -4,6 +4,7 @@ server:
 
 spring:
   application:
+    debug: true
   name: certini-lab
   # defining datasource
   datasource:

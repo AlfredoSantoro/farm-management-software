@@ -34,9 +34,10 @@ public class DocumentoService {
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
     private final TemplateEngine templateEngine;
     private final EntityManager entityManager;
-
     @Value("${azure.storage.container-name}")
     private String containerName;
+    @Value("${spring.application.debug}")
+    private String debugMode;
 
     private final BlobServiceClient blobServiceClient;
 
@@ -89,7 +90,9 @@ public class DocumentoService {
         // genera documento pdf
         byte[] pdfContent = this.generaPdf(type, contextObject);
 
-        this.uploadToAzure(ordineId, pdfContent);
+        if (!Boolean.parseBoolean(debugMode)) {
+            this.uploadToAzure(ordineId, pdfContent);
+        }
 
         return pdfContent;
     }
