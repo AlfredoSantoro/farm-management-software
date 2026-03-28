@@ -38,21 +38,21 @@ public class DocumentoService {
     private String containerName;
     @Value("${spring.application.debug}")
     private String debugMode;
-    private final BlobServiceClient blobServiceClient = null; // TODO: sistemare iniezione dipendenza
+    private final BlobServiceClient blobServiceClient;
 
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             TemplateEngine templateEngine,
                             EntityManager entityManager,
-                            //BlobServiceClient blobServiceClient,
+                            BlobServiceClient blobServiceClient,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.templateEngine = templateEngine;
         this.entityManager = entityManager;
-        //this.blobServiceClient = blobServiceClient;
+        this.blobServiceClient = blobServiceClient;
     }
 
     @Transactional
