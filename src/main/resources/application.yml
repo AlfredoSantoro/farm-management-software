@@ -24,4 +24,4 @@ spring:
 azure:
   storage:
     connection-string: connectionstring
-    container-name: certini-container
+    container-name: pdf-documents
