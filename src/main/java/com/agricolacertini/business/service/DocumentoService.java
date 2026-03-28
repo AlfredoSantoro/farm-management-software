@@ -38,22 +38,21 @@ public class DocumentoService {
     private String containerName;
     @Value("${spring.application.debug}")
     private String debugMode;
-
-    private final BlobServiceClient blobServiceClient;
+    private final BlobServiceClient blobServiceClient = null; // TODO: sistemare iniezione dipendenza
 
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             TemplateEngine templateEngine,
                             EntityManager entityManager,
-                            BlobServiceClient blobServiceClient,
+                            //BlobServiceClient blobServiceClient,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.templateEngine = templateEngine;
         this.entityManager = entityManager;
-        this.blobServiceClient = blobServiceClient;
+        //this.blobServiceClient = blobServiceClient;
     }
 
     @Transactional
@@ -101,10 +100,12 @@ public class DocumentoService {
         int year = LocalDate.now().getYear();     // 2026
         int month = LocalDate.now().getMonthValue(); // 1..12
         String blobName = String.format("%d/%02d/ordine-%d.pdf", year, month, ordineId); // 2026/02/ordine-123.pdf
-        BlobClient blobClient = this.blobServiceClient
-                .getBlobContainerClient(this.containerName)
-                .getBlobClient(blobName);
-        blobClient.upload(BinaryData.fromBytes(pdfContent), true);
+        if (!Boolean.parseBoolean(this.debugMode)) {
+            BlobClient blobClient = blobServiceClient
+                    .getBlobContainerClient(this.containerName)
+                    .getBlobClient(blobName);
+            blobClient.upload(BinaryData.fromBytes(pdfContent), true);
+        }
     }
 
     private Modello4DTO getModello4DTO(Modello04 entity, Ordine ordine) {
@@ -198,18 +199,19 @@ public class DocumentoService {
         var modelloOpt = modello04Repository.findByOrdineId(ordineId);
         var schedaOpt = schedaVaccinazioneRepository.findByOrdineId(ordineId);
         DocumentDto documentDto = new DocumentDto();
-        BlobContainerClient container = this.blobServiceClient.getBlobContainerClient(containerName);
+        if (!Boolean.parseBoolean(this.debugMode)) {
+            BlobContainerClient container = this.blobServiceClient.getBlobContainerClient(containerName);
 
-        modelloOpt.ifPresent(m -> {
-            BlobClient blobClient = container.getBlobClient(m.getBlobName());
-            documentDto.setModello4Pdf(blobClient.downloadContent().toBytes());
-        });
+            modelloOpt.ifPresent(m -> {
+                BlobClient blobClient = container.getBlobClient(m.getBlobName());
+                documentDto.setModello4Pdf(blobClient.downloadContent().toBytes());
+            });
 
-        schedaOpt.ifPresent(s -> {
-            BlobClient blobClient = container.getBlobClient(s.getBlobName());
-            documentDto.setSchedaVaccinazionePdf(blobClient.downloadContent().toBytes());
-        });
-
+            schedaOpt.ifPresent(s -> {
+                BlobClient blobClient = container.getBlobClient(s.getBlobName());
+                documentDto.setSchedaVaccinazionePdf(blobClient.downloadContent().toBytes());
+            });
+        }
         return documentDto;
     }
 }
