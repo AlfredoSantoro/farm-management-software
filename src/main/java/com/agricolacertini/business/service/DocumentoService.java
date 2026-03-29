@@ -73,7 +73,7 @@ public class DocumentoService {
             m.setOrdine(ordine);
             m.setNomeFile(result.getNomeFile());
             m.setBlobName(result.getBlobName());
-            var entity = modello04Repository.saveAndFlush(m);
+            var entity = modello04Repository.save(m);
             contextObject = this.getModello4DTO(entity, ordine);
         } else {
             SchedaVaccinazione s = new SchedaVaccinazione();
