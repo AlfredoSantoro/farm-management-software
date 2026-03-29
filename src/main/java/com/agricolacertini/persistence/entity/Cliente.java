@@ -12,7 +12,7 @@ import java.util.Objects;
 public class Cliente {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "NOME", nullable = false)
     private String nome;

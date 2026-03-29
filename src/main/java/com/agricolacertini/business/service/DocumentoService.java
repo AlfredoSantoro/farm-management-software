@@ -74,8 +74,6 @@ public class DocumentoService {
             m.setNomeFile(result.getNomeFile());
             m.setBlobName(result.getBlobName());
             var entity = modello04Repository.saveAndFlush(m);
-            // necessario per recuperare il progressivo generato da DB
-            this.entityManager.refresh(entity);
             contextObject = this.getModello4DTO(entity, ordine);
         } else {
             SchedaVaccinazione s = new SchedaVaccinazione();

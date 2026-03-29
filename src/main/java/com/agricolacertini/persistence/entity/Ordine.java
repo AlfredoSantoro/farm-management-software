@@ -19,7 +19,7 @@ import static jakarta.persistence.CascadeType.ALL;
 public class Ordine {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID_ORDINE")
     private Long id;
 

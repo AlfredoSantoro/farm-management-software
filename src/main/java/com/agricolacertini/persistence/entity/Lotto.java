@@ -11,8 +11,8 @@ import java.time.LocalDate;
 public class Lotto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id; // Surrogate key per semplicità
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_animale", nullable = false)

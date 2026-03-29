@@ -16,7 +16,7 @@ import java.util.Objects;
 public class DettaglioOrdine {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID_DETTAGLIO_ORDINE")
     private Long id;
 

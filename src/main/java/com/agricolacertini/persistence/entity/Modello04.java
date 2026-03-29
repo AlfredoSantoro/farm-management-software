@@ -3,6 +3,10 @@ package com.agricolacertini.persistence.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Generated;
+
+import static org.hibernate.generator.EventType.INSERT;
 
 @Entity
 @Table(name = "MODELLO04", schema = "certini")
@@ -11,20 +15,20 @@ import lombok.NoArgsConstructor;
 public class Modello04 {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID_MODELLO")
     private Long id;
 
     @Column(name = "NOME_FILE", nullable = false, unique = true)
     private String nomeFile;
 
-    // TODO: verifica campo serie e progressivo
     @Column(name = "SERIE")
     private String serie;
 
-    @Column(name = "PROGRESSIVO",
-            insertable = false,
-            updatable = false)
+    @ColumnDefault("NEXT VALUE FOR CERTINI.SEQ_MODELLO04_PROGRESSIVO")
+    @Generated(event = {INSERT})
+    @Column(name = "PROGRESSIVO", nullable = false, unique = true,
+            insertable = false, updatable = false)
     private Long progressivo;
 
     @Column(name = "BLOB_NAME", nullable = false, unique = true)
