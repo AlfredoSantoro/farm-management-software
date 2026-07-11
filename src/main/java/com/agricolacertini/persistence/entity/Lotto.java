@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "LOTTO", schema = "certini")
 @Data
 public class Lotto {
 

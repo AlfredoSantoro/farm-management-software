@@ -5,7 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "LOCALE")
+@Table(name = "LOCALE", schema = "certini")
 @Data
 @NoArgsConstructor
 public class Locale {
