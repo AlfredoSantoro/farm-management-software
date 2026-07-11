@@ -7,10 +7,6 @@ import com.agricolacertini.persistence.entity.Ordine;
 import com.agricolacertini.persistence.entity.SchedaVaccinazione;
 import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
-import com.azure.core.util.BinaryData;
-import com.azure.storage.blob.BlobClient;
-import com.azure.storage.blob.BlobContainerClient;
-import com.azure.storage.blob.BlobServiceClient;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +19,6 @@ import org.thymeleaf.context.Context;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.Locale;
 
 @Service
@@ -34,25 +29,25 @@ public class DocumentoService {
     private final SchedaVaccinazioneRepository schedaVaccinazioneRepository;
     private final TemplateEngine templateEngine;
     private final EntityManager entityManager;
-    @Value("${azure.storage.container-name}")
-    private String containerName;
+    //    @Value("${azure.storage.container-name}")
+//    private String containerName;
     @Value("${spring.application.debug}")
     private String debugMode;
-    private final BlobServiceClient blobServiceClient;
+    //private final BlobServiceClient blobServiceClient;
 
     @Autowired
     public DocumentoService(OrdineService ordineService,
                             Modello04Repository modello04Repository,
                             TemplateEngine templateEngine,
                             EntityManager entityManager,
-                            BlobServiceClient blobServiceClient,
+                            //BlobServiceClient blobServiceClient,
                             SchedaVaccinazioneRepository schedaVaccinazioneRepository) {
         this.ordineService = ordineService;
         this.modello04Repository = modello04Repository;
         this.schedaVaccinazioneRepository = schedaVaccinazioneRepository;
         this.templateEngine = templateEngine;
         this.entityManager = entityManager;
-        this.blobServiceClient = blobServiceClient;
+        //this.blobServiceClient = blobServiceClient;
     }
 
     @Transactional
@@ -87,24 +82,24 @@ public class DocumentoService {
         // genera documento pdf
         byte[] pdfContent = this.generaPdf(type, contextObject);
 
-        if (!Boolean.parseBoolean(debugMode)) {
-            this.uploadToAzure(ordineId, pdfContent);
-        }
+//        if (!Boolean.parseBoolean(debugMode)) {
+//            this.uploadToAzure(ordineId, pdfContent);
+//        }
 
         return pdfContent;
     }
 
-    private void uploadToAzure(Long ordineId, byte[] pdfContent) {
-        int year = LocalDate.now().getYear();     // 2026
-        int month = LocalDate.now().getMonthValue(); // 1..12
-        String blobName = String.format("%d/%02d/ordine-%d.pdf", year, month, ordineId); // 2026/02/ordine-123.pdf
-        if (!Boolean.parseBoolean(this.debugMode)) {
-            BlobClient blobClient = blobServiceClient
-                    .getBlobContainerClient(this.containerName)
-                    .getBlobClient(blobName);
-            blobClient.upload(BinaryData.fromBytes(pdfContent), true);
-        }
-    }
+//    private void uploadToAzure(Long ordineId, byte[] pdfContent) {
+//        int year = LocalDate.now().getYear();     // 2026
+//        int month = LocalDate.now().getMonthValue(); // 1..12
+//        String blobName = String.format("%d/%02d/ordine-%d.pdf", year, month, ordineId); // 2026/02/ordine-123.pdf
+//        if (!Boolean.parseBoolean(this.debugMode)) {
+//            BlobClient blobClient = blobServiceClient
+//                    .getBlobContainerClient(this.containerName)
+//                    .getBlobClient(blobName);
+//            blobClient.upload(BinaryData.fromBytes(pdfContent), true);
+//        }
+//    }
 
     private Modello4DTO getModello4DTO(Modello04 entity, Ordine ordine) {
         final Modello4DTO modello4 = new Modello4DTO();
@@ -193,24 +188,24 @@ public class DocumentoService {
         return dto;
     }
 
-    public DocumentDto getDocumentiPerOrdine(Long ordineId) {
-        var modelloOpt = modello04Repository.findByOrdineId(ordineId);
-        var schedaOpt = schedaVaccinazioneRepository.findByOrdineId(ordineId);
-        DocumentDto documentDto = new DocumentDto();
-        if (!Boolean.parseBoolean(this.debugMode)) {
-            BlobContainerClient container = this.blobServiceClient.getBlobContainerClient(containerName);
-
-            modelloOpt.ifPresent(m -> {
-                BlobClient blobClient = container.getBlobClient(m.getBlobName());
-                documentDto.setModello4Pdf(blobClient.downloadContent().toBytes());
-            });
-
-            schedaOpt.ifPresent(s -> {
-                BlobClient blobClient = container.getBlobClient(s.getBlobName());
-                documentDto.setSchedaVaccinazionePdf(blobClient.downloadContent().toBytes());
-            });
-        }
-        return documentDto;
-    }
+//    public DocumentDto getDocumentiPerOrdine(Long ordineId) {
+//        var modelloOpt = modello04Repository.findByOrdineId(ordineId);
+//        var schedaOpt = schedaVaccinazioneRepository.findByOrdineId(ordineId);
+//        DocumentDto documentDto = new DocumentDto();
+//        if (!Boolean.parseBoolean(this.debugMode)) {
+//            BlobContainerClient container = this.blobServiceClient.getBlobContainerClient(containerName);
+//
+//            modelloOpt.ifPresent(m -> {
+//                BlobClient blobClient = container.getBlobClient(m.getBlobName());
+//                documentDto.setModello4Pdf(blobClient.downloadContent().toBytes());
+//            });
+//
+//            schedaOpt.ifPresent(s -> {
+//                BlobClient blobClient = container.getBlobClient(s.getBlobName());
+//                documentDto.setSchedaVaccinazionePdf(blobClient.downloadContent().toBytes());
+//            });
+//        }
+//        return documentDto;
+//    }
 }
 
