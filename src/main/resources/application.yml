@@ -21,7 +21,7 @@ spring:
       hibernate:
         format_sql: true
 
-azure:
-  storage:
-    connection-string: DefaultEndpointsProtocol=https;AccountName=stsaaspoultryfarm;AccountKey=v7lMEWQy0rgZ0rhb7mlr4yNgZ7wWoHi0ty/hV8eLROKZqQS+X/zARBTArjFG4LAdtaxLuVyyo0Oo+AStavn4cg==;EndpointSuffix=core.windows.net
-    container-name: pdf-documents
+#azure:
+#  storage:
+#    connection-string: storage-connection-string
+#    container-name: pdf-documents
