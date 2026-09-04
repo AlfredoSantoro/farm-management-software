@@ -19,4 +19,5 @@ public class LottiLocaleDTO {
     private String codiceProvenienza;
     private LocalDate dataDiNascita;
     private BigDecimal prezzoUnitario;
+    private Integer quantita;
 }
