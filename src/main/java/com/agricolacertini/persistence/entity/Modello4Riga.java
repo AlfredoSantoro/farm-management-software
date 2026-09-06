@@ -30,4 +30,10 @@ public class Modello4Riga {
 
     @Column(name = "QUANTITA")
     private Integer quantita;
+
+    // riferimento (non gestito da JPA come relazione) al DettaglioOrdine da cui la riga e' stata generata:
+    // serve solo a correlare le richieste di aggiornamento del modello04 con la riga corretta, il modello04
+    // resta indipendente dal DettaglioOrdine
+    @Column(name = "ID_DETTAGLIO_ORDINE")
+    private Long idDettaglioOrdine;
 }
