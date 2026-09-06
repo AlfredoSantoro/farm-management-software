@@ -30,6 +30,7 @@ public class OrdineService {
     private final ClientService clientService;
     private final LottoService lottoService;
     private final DocumentoService documentoService;
+    private final Modello4Service modello4Service;
 
     @Autowired
     public OrdineService(OrdineRepository ordineRepository,
@@ -39,7 +40,8 @@ public class OrdineService {
                          OrdineMapper ordineMapper,
                          ClientService clientService,
                          LottoService lottoService,
-                         @Lazy DocumentoService documentoService) {
+                         @Lazy DocumentoService documentoService,
+                         Modello4Service modello4Service) {
         this.ordineRepository = ordineRepository;
         this.dettaglioOrdineRepository = dettaglioOrdineRepository;
         this.modello04Repository = modello04Repository;
@@ -48,6 +50,7 @@ public class OrdineService {
         this.clientService = clientService;
         this.lottoService = lottoService;
         this.documentoService = documentoService;
+        this.modello4Service = modello4Service;
     }
 
     @Transactional
@@ -71,6 +74,12 @@ public class OrdineService {
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
 
+        // per gli ordini al dettaglio, creo il modello04 e le relative righe: sono indipendenti dai
+        // dettagli ordine e vengono inizializzati con i dati di vendita correnti
+        if (ordine.getOrderType() == OrdineType.AL_DETTAGLIO) {
+            this.modello4Service.creaModello4(ordine);
+        }
+
         // per gli ordini al dettaglio, genero entrambi i documenti di vendita (Modello04 e Scheda vaccinazione)
         OrdineCreateResponse response = new OrdineCreateResponse();
         response.setId(ordine.getId());
@@ -84,7 +93,7 @@ public class OrdineService {
     }
 
     @Transactional
-    public void updateOrdine(Long id, OrdineUpdateRequest request) {
+    public OrdineUpdateResponse updateOrdine(Long id, OrdineUpdateRequest request) {
         // check ordine esistente
         Ordine ordine = this.findById(id);
         // check cliente esistente
@@ -105,6 +114,22 @@ public class OrdineService {
             ordine.setTotale(ordine.getTotale() + request.getSpesaScatole().doubleValue());
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
+
+        // per gli ordini al dettaglio, aggiorno il modello04 esistente e le sue righe con i dati ordine
+        // correnti, senza duplicare i dettagli ordine
+        if (ordine.getOrderType() == OrdineType.AL_DETTAGLIO) {
+            this.modello4Service.aggiornaModello4(ordine);
+        }
+
+        // per gli ordini al dettaglio, rigenero il solo modello04 con i dati correnti (eventualmente modificati)
+        OrdineUpdateResponse response = new OrdineUpdateResponse();
+        response.setId(ordine.getId());
+        response.setOrderType(ordine.getOrderType());
+        if (ordine.getOrderType() == OrdineType.AL_DETTAGLIO) {
+            DocumentiVenditaResult documenti = this.documentoService.generaDocumentiVendita(DocumentoType.MODELLO4, ordine.getId());
+            response.setModello04(documenti.getModello04());
+        }
+        return response;
     }
 
     @Transactional

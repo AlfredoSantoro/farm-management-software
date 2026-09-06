@@ -76,17 +76,26 @@ public class DocumentoService {
         Object contextObject;
 
         if (type == DocumentoType.MODELLO4) {
-            Modello04 m = new Modello04();
-            m.setOrdine(ordine);
+            // se il documento esiste gia' (es. rigenerazione in fase di update), non ne creo uno nuovo:
+            // aggiorno solo il nome file mantenendo invariato il resto (es. progressivo, blobName)
+            Modello04 m = modello04Repository.findByOrdineId(ordine.getId()).orElseGet(() -> {
+                Modello04 nuovo = new Modello04();
+                nuovo.setOrdine(ordine);
+                nuovo.setBlobName(result.getBlobName());
+                return nuovo;
+            });
             m.setNomeFile(result.getNomeFile());
-            m.setBlobName(result.getBlobName());
             var entity = modello04Repository.save(m);
-            contextObject = this.getModello4DTO(entity, ordine);
+            contextObject = this.getModello4DTO(entity);
         } else {
-            SchedaVaccinazione s = new SchedaVaccinazione();
-            s.setOrdine(ordine);
+            // stessa logica di create/update anche per la scheda di vaccinazione
+            SchedaVaccinazione s = schedaVaccinazioneRepository.findByOrdineId(ordine.getId()).orElseGet(() -> {
+                SchedaVaccinazione nuova = new SchedaVaccinazione();
+                nuova.setOrdine(ordine);
+                nuova.setBlobName(result.getBlobName());
+                return nuova;
+            });
             s.setNomeFile(result.getNomeFile());
-            s.setBlobName(result.getBlobName());
             var entity = schedaVaccinazioneRepository.save(s);
             contextObject = this.mapToSchedaVaccinazioneDto(ordine, entity.getId());
         }
@@ -113,22 +122,23 @@ public class DocumentoService {
 //        }
 //    }
 
-    private Modello4DTO getModello4DTO(Modello04 entity, Ordine ordine) {
+    private Modello4DTO getModello4DTO(Modello04 entity) {
+        // il modello04 e' un dominio indipendente dall'ordine: header e righe vengono letti solo dall'entita'
         final Modello4DTO modello4 = new Modello4DTO();
         modello4.setSerie(5L);
         modello4.setProgressivo(entity.getProgressivo());
-        modello4.setRiferimentoOrdine(ordine.getId());
-        modello4.setDataOrdine(ordine.getData().toString());
-        modello4.setIndirizzoCliente(ordine.getCliente().getIndirizzo());
-        modello4.setNomeCompletoCliente(ordine.getCliente().getNome() + " " + ordine.getCliente().getCognome());
-        modello4.setComuneCliente(ordine.getCliente().getComune());
-        modello4.setRigheAnimali(ordine.getDettagli()
+        modello4.setRiferimentoOrdine(entity.getOrdine().getId());
+        modello4.setDataOrdine(entity.getDataDocumento() != null ? entity.getDataDocumento().toString() : null);
+        modello4.setIndirizzoCliente(entity.getClienteIndirizzo());
+        modello4.setNomeCompletoCliente(entity.getClienteNome() + " " + entity.getClienteCognome());
+        modello4.setComuneCliente(entity.getClienteComune());
+        modello4.setRigheAnimali(entity.getRighe()
                 .stream()
-                .map(dettaglioOrdine -> Modello4RigheAnimaliDto
+                .map(riga -> Modello4RigheAnimaliDto
                         .builder()
-                        .specie(dettaglioOrdine.getLotto().getAnimale().getRazza())
-                        .quantita(dettaglioOrdine.getQuantita())
-                        .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
+                        .specie(riga.getSpecie())
+                        .quantita(riga.getQuantita())
+                        .codiceProvenienza(riga.getCodiciDiProvenienza())
                         .build())
                 .toList());
         return modello4;

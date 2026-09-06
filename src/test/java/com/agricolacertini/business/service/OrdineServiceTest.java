@@ -1,8 +1,6 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.api.ordini.DettaglioOrdineRequest;
-import com.agricolacertini.application.model.api.ordini.OrdineCreateRequest;
-import com.agricolacertini.application.model.api.ordini.OrdineCreateResponse;
+import com.agricolacertini.application.model.api.ordini.*;
 import com.agricolacertini.application.model.domain.*;
 import com.agricolacertini.business.mapper.OrdineMapper;
 import com.agricolacertini.persistence.entity.Cliente;
@@ -47,6 +45,8 @@ class OrdineServiceTest {
     private LottoService lottoService;
     @Mock
     private DocumentoService documentoService;
+    @Mock
+    private Modello4Service modello4Service;
 
     @InjectMocks
     private OrdineService ordineService;
@@ -107,6 +107,20 @@ class OrdineServiceTest {
     }
 
     @Test
+    void createOrdine_alDettaglio_createsModello4Independently() {
+        stubCommonCollaborators(OrdineType.AL_DETTAGLIO);
+        when(documentoService.generaDocumentiVendita(eq(DocumentoType.ALL), any()))
+                .thenReturn(new DocumentiVenditaResult(new byte[]{1}, new byte[]{2}));
+
+        ordineService.createOrdine(buildRequest(OrdineType.AL_DETTAGLIO));
+
+        // il modello04 va creato come dominio indipendente, senza duplicare i dettagli ordine
+        List<DettaglioOrdine> dettagli = ordineRepositorySavedOrdine();
+        assertThat(dettagli).hasSize(1);
+        verify(modello4Service).creaModello4(any(Ordine.class));
+    }
+
+    @Test
     void createOrdine_macellato_doesNotGenerateSalesDocuments() {
         stubCommonCollaborators(OrdineType.MACELLATO);
 
@@ -117,5 +131,139 @@ class OrdineServiceTest {
         assertThat(response.getModello04()).isNull();
         assertThat(response.getSchedaVaccinazione()).isNull();
         verify(documentoService, never()).generaDocumentiVendita(any(), any());
+    }
+
+    @Test
+    void createOrdine_macellato_doesNotCreateModello4() {
+        stubCommonCollaborators(OrdineType.MACELLATO);
+
+        ordineService.createOrdine(buildRequest(OrdineType.MACELLATO));
+
+        List<DettaglioOrdine> dettagli = ordineRepositorySavedOrdine();
+        assertThat(dettagli).hasSize(1);
+        verify(modello4Service, never()).creaModello4(any());
+    }
+
+    private List<DettaglioOrdine> ordineRepositorySavedOrdine() {
+        org.mockito.ArgumentCaptor<Ordine> captor = org.mockito.ArgumentCaptor.forClass(Ordine.class);
+        verify(ordineRepository).save(captor.capture());
+        return captor.getValue().getDettagli();
+    }
+
+    @Test
+    void updateOrdine_alDettaglio_updatesModello04AndRegeneratesDocumentWithoutDuplicatingDettagli() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
+
+        Lotto lotto = new Lotto();
+        lotto.setId(10L);
+        lotto.setQuantitaCorrente(5); // stock gia' scalato dalla riga ordine esistente (quantita 3)
+
+        Ordine ordine = new Ordine();
+        ordine.setId(50L);
+        ordine.setOrderType(OrdineType.AL_DETTAGLIO);
+
+        DettaglioOrdine ordineDet = new DettaglioOrdine();
+        ordineDet.setId(1L);
+        ordineDet.setLotto(lotto);
+        ordineDet.setQuantita(3);
+        ordine.addDettaglio(ordineDet);
+
+        when(ordineRepository.findById(50L)).thenReturn(Optional.of(ordine));
+        when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenAnswer(invocation -> {
+            DettaglioOrdineRequest dto = invocation.getArgument(0);
+            DettaglioOrdine det = new DettaglioOrdine();
+            det.setQuantita(dto.getQuantita());
+            det.setPeso(dto.getPeso() != null ? BigDecimal.valueOf(dto.getPeso()) : null);
+            det.setPrezzoUnitario(BigDecimal.valueOf(dto.getPrezzoUnitario()));
+            return det;
+        });
+        when(ordineRepository.save(any(Ordine.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(documentoService.generaDocumentiVendita(DocumentoType.MODELLO4, 50L))
+                .thenReturn(new DocumentiVenditaResult(new byte[]{9, 9}, null));
+
+        DettaglioOrdineRequest nuovoDettaglio = new DettaglioOrdineRequest();
+        nuovoDettaglio.setIdLotto(10L);
+        nuovoDettaglio.setQuantita(2);
+        nuovoDettaglio.setPrezzoUnitario(4.0);
+        nuovoDettaglio.setVenditaType(VenditaType.PER_UNITA);
+
+        OrdineUpdateRequest request = new OrdineUpdateRequest();
+        request.setData(LocalDate.now());
+        request.setIdCliente(1L);
+        request.setStato(StatoOrdine.CONFERMATO);
+        request.setSpesaMangime(BigDecimal.ZERO);
+        request.setDettagli(List.of(nuovoDettaglio));
+
+        OrdineUpdateResponse response = ordineService.updateOrdine(50L, request);
+
+        // lo stock e' ripristinato dalla vecchia riga (+3) e poi scalato per la nuova riga (-2): 5+3-2=6
+        assertThat(lotto.getQuantitaCorrente()).isEqualTo(6);
+
+        List<DettaglioOrdine> dettagliFinali = ordine.getDettagli();
+        assertThat(dettagliFinali).hasSize(1);
+        assertThat(dettagliFinali.get(0).getQuantita()).isEqualTo(2);
+
+        // l'update aggiorna il modello04 esistente con i dati ordine correnti, senza duplicare i dettagli ordine
+        verify(modello4Service).aggiornaModello4(ordine);
+
+        assertThat(response.getId()).isEqualTo(50L);
+        assertThat(response.getOrderType()).isEqualTo(OrdineType.AL_DETTAGLIO);
+        assertThat(response.getModello04()).isEqualTo(new byte[]{9, 9});
+        verify(documentoService).generaDocumentiVendita(DocumentoType.MODELLO4, 50L);
+    }
+
+    @Test
+    void updateOrdine_macellato_doesNotGenerateModello04() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
+
+        Lotto lotto = new Lotto();
+        lotto.setId(10L);
+        lotto.setQuantitaCorrente(5);
+
+        Ordine ordine = new Ordine();
+        ordine.setId(60L);
+        ordine.setOrderType(OrdineType.MACELLATO);
+
+        DettaglioOrdine ordineDet = new DettaglioOrdine();
+        ordineDet.setId(1L);
+        ordineDet.setLotto(lotto);
+        ordineDet.setQuantita(3);
+        ordine.addDettaglio(ordineDet);
+
+        when(ordineRepository.findById(60L)).thenReturn(Optional.of(ordine));
+        when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenAnswer(invocation -> {
+            DettaglioOrdineRequest dto = invocation.getArgument(0);
+            DettaglioOrdine det = new DettaglioOrdine();
+            det.setQuantita(dto.getQuantita());
+            det.setPeso(dto.getPeso() != null ? BigDecimal.valueOf(dto.getPeso()) : null);
+            det.setPrezzoUnitario(BigDecimal.valueOf(dto.getPrezzoUnitario()));
+            return det;
+        });
+        when(ordineRepository.save(any(Ordine.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        DettaglioOrdineRequest nuovoDettaglio = new DettaglioOrdineRequest();
+        nuovoDettaglio.setIdLotto(10L);
+        nuovoDettaglio.setQuantita(2);
+        nuovoDettaglio.setPrezzoUnitario(4.0);
+        nuovoDettaglio.setVenditaType(VenditaType.PER_UNITA);
+
+        OrdineUpdateRequest request = new OrdineUpdateRequest();
+        request.setData(LocalDate.now());
+        request.setIdCliente(1L);
+        request.setStato(StatoOrdine.CONFERMATO);
+        request.setSpesaMangime(BigDecimal.ZERO);
+        request.setDettagli(List.of(nuovoDettaglio));
+
+        OrdineUpdateResponse response = ordineService.updateOrdine(60L, request);
+
+        assertThat(response.getModello04()).isNull();
+        verify(documentoService, never()).generaDocumentiVendita(any(), any());
+        verify(modello4Service, never()).aggiornaModello4(any());
     }
 }
