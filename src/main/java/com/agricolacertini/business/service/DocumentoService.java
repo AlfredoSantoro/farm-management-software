@@ -126,6 +126,7 @@ public class DocumentoService {
                 .stream()
                 .map(dettaglioOrdine -> Modello4RigheAnimaliDto
                         .builder()
+                        .specie(dettaglioOrdine.getLotto().getAnimale().getRazza())
                         .quantita(dettaglioOrdine.getQuantita())
                         .codiceProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza())
                         .build())
