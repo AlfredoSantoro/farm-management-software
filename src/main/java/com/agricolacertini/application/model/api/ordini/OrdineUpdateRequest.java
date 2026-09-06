@@ -1,6 +1,6 @@
 package com.agricolacertini.application.model.api.ordini;
 
-import com.agricolacertini.application.model.domain.OrdineType;
+import com.agricolacertini.application.model.domain.StatoOrdine;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -21,7 +21,7 @@ public class OrdineUpdateRequest {
     @NotNull
     private Long idCliente;
     @NotNull
-    private OrdineType stato;
+    private StatoOrdine stato;
     private String noteOrdine;
     private String noteScatole;
     private String noteMangime;

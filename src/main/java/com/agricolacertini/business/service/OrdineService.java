@@ -1,7 +1,7 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.api.ordini.*;
-import com.agricolacertini.application.model.domain.OrdineType;
+import com.agricolacertini.application.model.domain.StatoOrdine;
 import com.agricolacertini.application.model.domain.VenditaType;
 import com.agricolacertini.business.mapper.OrdineMapper;
 import com.agricolacertini.persistence.entity.*;
@@ -94,9 +94,9 @@ public class OrdineService {
     }
 
     @Transactional
-    public void patchStatoOrdine(Long id, OrdineType ordineType) {
+    public void patchStatoOrdine(Long id, StatoOrdine statoOrdine) {
         Ordine ordine = this.findById(id);
-        ordine.setStato(ordineType);
+        ordine.setStato(statoOrdine);
         ordineRepository.save(ordine);
     }
 

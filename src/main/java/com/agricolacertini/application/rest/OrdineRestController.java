@@ -4,7 +4,7 @@ import com.agricolacertini.application.model.api.ordini.InfoOrdine;
 import com.agricolacertini.application.model.api.ordini.OrdineCreateRequest;
 import com.agricolacertini.application.model.api.ordini.OrdineResponse;
 import com.agricolacertini.application.model.api.ordini.OrdineUpdateRequest;
-import com.agricolacertini.application.model.domain.OrdineType;
+import com.agricolacertini.application.model.domain.StatoOrdine;
 import com.agricolacertini.business.service.OrdineService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,7 +57,7 @@ public class OrdineRestController {
     @PatchMapping("/{id}")
     public ResponseEntity<?> patchStatoOrdine(
             @PathVariable Long id,
-            @RequestParam(name = "stato", defaultValue = "VENDUTO") OrdineType statoOrdine) {
+            @RequestParam(name = "stato", defaultValue = "VENDUTO") StatoOrdine statoOrdine) {
         this.ordineService.patchStatoOrdine(id, statoOrdine);
         return ResponseEntity.ok().build();
     }

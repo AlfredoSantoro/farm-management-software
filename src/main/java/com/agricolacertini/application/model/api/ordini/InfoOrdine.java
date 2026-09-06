@@ -1,6 +1,6 @@
 package com.agricolacertini.application.model.api.ordini;
 
-import com.agricolacertini.application.model.domain.OrdineType;
+import com.agricolacertini.application.model.domain.StatoOrdine;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -15,6 +15,6 @@ public class InfoOrdine {
     private LocalDate data;
     private String nomeCompletoCliente;
     private String indirizzoCliente;
-    private OrdineType stato;
+    private StatoOrdine stato;
     private Double totale;
 }
