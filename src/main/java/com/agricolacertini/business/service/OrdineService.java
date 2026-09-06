@@ -1,8 +1,7 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.api.ordini.*;
-import com.agricolacertini.application.model.domain.StatoOrdine;
-import com.agricolacertini.application.model.domain.VenditaType;
+import com.agricolacertini.application.model.domain.*;
 import com.agricolacertini.business.mapper.OrdineMapper;
 import com.agricolacertini.persistence.entity.*;
 import com.agricolacertini.persistence.repository.DettaglioOrdineRepository;
@@ -10,6 +9,7 @@ import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.OrdineRepository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,6 +29,7 @@ public class OrdineService {
     private final OrdineMapper ordineMapper;
     private final ClientService clientService;
     private final LottoService lottoService;
+    private final DocumentoService documentoService;
 
     @Autowired
     public OrdineService(OrdineRepository ordineRepository,
@@ -37,7 +38,8 @@ public class OrdineService {
                          SchedaVaccinazioneRepository schedaVaccinazioneRepository,
                          OrdineMapper ordineMapper,
                          ClientService clientService,
-                         LottoService lottoService) {
+                         LottoService lottoService,
+                         @Lazy DocumentoService documentoService) {
         this.ordineRepository = ordineRepository;
         this.dettaglioOrdineRepository = dettaglioOrdineRepository;
         this.modello04Repository = modello04Repository;
@@ -45,10 +47,11 @@ public class OrdineService {
         this.ordineMapper = ordineMapper;
         this.clientService = clientService;
         this.lottoService = lottoService;
+        this.documentoService = documentoService;
     }
 
     @Transactional
-    public void createOrdine(OrdineCreateRequest request) {
+    public OrdineCreateResponse createOrdine(OrdineCreateRequest request) {
         // check cliente
         final Cliente cliente = getCliente(request.getIdCliente());
         // set totaleOrdine
@@ -67,6 +70,17 @@ public class OrdineService {
             ordine.setTotale(ordine.getTotale() + request.getSpesaScatole().doubleValue());
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
+
+        // per gli ordini al dettaglio, genero entrambi i documenti di vendita (Modello04 e Scheda vaccinazione)
+        OrdineCreateResponse response = new OrdineCreateResponse();
+        response.setId(ordine.getId());
+        response.setOrderType(ordine.getOrderType());
+        if (ordine.getOrderType() == OrdineType.AL_DETTAGLIO) {
+            DocumentiVenditaResult documenti = this.documentoService.generaDocumentiVendita(DocumentoType.ALL, ordine.getId());
+            response.setModello04(documenti.getModello04());
+            response.setSchedaVaccinazione(documenti.getSchedaVaccinazione());
+        }
+        return response;
     }
 
     @Transactional

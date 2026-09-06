@@ -1,5 +1,6 @@
 package com.agricolacertini.application.rest;
 
+import com.agricolacertini.application.model.domain.DocumentiVenditaResult;
 import com.agricolacertini.application.model.domain.DocumentoType;
 import com.agricolacertini.business.service.DocumentoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,8 @@ public class DocumentoRestController {
     public ResponseEntity<byte[]> generaDocumento(
             @PathVariable DocumentoType type,
             @RequestParam("ordineId") Long ordineId) {
-        byte[] pdf = documentoService.generaDocumentiVendita(type, ordineId);
+        DocumentiVenditaResult documenti = documentoService.generaDocumentiVendita(type, ordineId);
+        byte[] pdf = type == DocumentoType.SCHEDAVACCINAZIONE ? documenti.getSchedaVaccinazione() : documenti.getModello04();
         String filename = type.name() + "_" + ordineId + ".pdf";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);

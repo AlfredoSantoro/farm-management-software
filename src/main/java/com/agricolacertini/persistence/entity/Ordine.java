@@ -1,5 +1,6 @@
 package com.agricolacertini.persistence.entity;
 
+import com.agricolacertini.application.model.domain.OrdineType;
 import com.agricolacertini.application.model.domain.StatoOrdine;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -36,6 +37,10 @@ public class Ordine {
     @Column(name = "STATO", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)
     private StatoOrdine stato;
+
+    @Column(name = "TIPO_ORDINE", nullable = false, length = 30)
+    @Enumerated(EnumType.STRING)
+    private OrdineType orderType;
 
     @Column(name = "NOTE_ORDINE")
     private String noteOrdine;

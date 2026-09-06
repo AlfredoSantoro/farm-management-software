@@ -26,4 +26,5 @@ public class OrdineResponse {
     private Boolean hasModello04;
     private Boolean hasSchedaVaccinazione;
     private String stato;
+    private String orderType;
 }

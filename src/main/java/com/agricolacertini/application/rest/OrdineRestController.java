@@ -1,9 +1,6 @@
 package com.agricolacertini.application.rest;
 
-import com.agricolacertini.application.model.api.ordini.InfoOrdine;
-import com.agricolacertini.application.model.api.ordini.OrdineCreateRequest;
-import com.agricolacertini.application.model.api.ordini.OrdineResponse;
-import com.agricolacertini.application.model.api.ordini.OrdineUpdateRequest;
+import com.agricolacertini.application.model.api.ordini.*;
 import com.agricolacertini.application.model.domain.StatoOrdine;
 import com.agricolacertini.business.service.OrdineService;
 import jakarta.validation.Valid;
@@ -27,10 +24,9 @@ public class OrdineRestController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createOrdine(
+    public ResponseEntity<OrdineCreateResponse> createOrdine(
             @RequestBody @Valid OrdineCreateRequest request) {
-        this.ordineService.createOrdine(request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(this.ordineService.createOrdine(request));
     }
 
     @GetMapping

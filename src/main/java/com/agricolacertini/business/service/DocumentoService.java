@@ -51,13 +51,27 @@ public class DocumentoService {
     }
 
     @Transactional
-    public byte[] generaDocumentiVendita(DocumentoType type, Long ordineId) {
+    public DocumentiVenditaResult generaDocumentiVendita(DocumentoType type, Long ordineId) {
 
         // check ordine
         Ordine ordine = this.ordineService.findById(ordineId);
 
+        DocumentiVenditaResult result = new DocumentiVenditaResult();
+
+        if (type == DocumentoType.MODELLO4 || type == DocumentoType.ALL) {
+            result.setModello04(this.generaSingoloDocumento(DocumentoType.MODELLO4, ordine));
+        }
+        if (type == DocumentoType.SCHEDAVACCINAZIONE || type == DocumentoType.ALL) {
+            result.setSchedaVaccinazione(this.generaSingoloDocumento(DocumentoType.SCHEDAVACCINAZIONE, ordine));
+        }
+
+        return result;
+    }
+
+    private byte[] generaSingoloDocumento(DocumentoType type, Ordine ordine) {
+
         // get info documento (nome file, url blob)
-        DocumentoGenerationResult result = this.getInfoDocument(type, ordineId);
+        DocumentoGenerationResult result = this.getInfoDocument(type, ordine.getId());
 
         Object contextObject;
 
