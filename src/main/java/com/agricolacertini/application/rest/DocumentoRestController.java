@@ -24,7 +24,7 @@ public class DocumentoRestController {
     public ResponseEntity<byte[]> generaDocumento(
             @PathVariable DocumentoType type,
             @RequestParam("ordineId") Long ordineId) {
-        byte[] pdf = documentoService.generaDocumento(type, ordineId);
+        byte[] pdf = documentoService.generaDocumentiVendita(type, ordineId);
         String filename = type.name() + "_" + ordineId + ".pdf";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);

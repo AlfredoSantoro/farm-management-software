@@ -51,7 +51,7 @@ public class DocumentoService {
     }
 
     @Transactional
-    public byte[] generaDocumento(DocumentoType type, Long ordineId) {
+    public byte[] generaDocumentiVendita(DocumentoType type, Long ordineId) {
 
         // check ordine
         Ordine ordine = this.ordineService.findById(ordineId);
@@ -61,8 +61,6 @@ public class DocumentoService {
 
         Object contextObject;
 
-        // TODO: aggiungere check esistenza sui documenti e nel caso, throw exception
-        // TODO: capire come gestire modifica ai documenti
         if (type == DocumentoType.MODELLO4) {
             Modello04 m = new Modello04();
             m.setOrdine(ordine);
