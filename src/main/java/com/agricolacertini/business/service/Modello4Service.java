@@ -89,6 +89,7 @@ public class Modello4Service {
             riga.setSpecie(dettaglioOrdine.getLotto().getAnimale().getRazza());
             riga.setQuantita(dettaglioOrdine.getQuantita());
             riga.setCodiciDiProvenienza(dettaglioOrdine.getLotto().getFornitore().getCodiceProvenienza());
+            riga.setContenitori(ordine.getNoteScatole() != null ? "Scatole di cartone " : "");
             modello4.addRiga(riga);
         });
 

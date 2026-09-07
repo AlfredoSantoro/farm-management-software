@@ -13,4 +13,5 @@ public class Modello4RigheAnimaliDto {
     private String specie;
     private int quantita;
     private String codiceProvenienza;
+    private String contenitori;
 }

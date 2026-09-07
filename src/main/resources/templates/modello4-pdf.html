@@ -111,9 +111,9 @@
     <div>
         <p>
             <span class="bold" style="font-size: 1.5em">MODELLO 4 </span> <br/>
-            Serie <span class="bold" style="width: 30%; font-size: 1em" th:text="${modello4.serie}"> 5 </span>
+            Serie <span class="bold" style="width: 30%; font-size: 1em" th:text="${modello4.serie}"></span>
             num. <span class="bold" style="width: 22%; font-size: 1em;"
-                       th:text="${modello4.progressivo}"> 136 </span>
+                       th:text="${modello4.progressivo}"></span>
         </p>
     </div>
 
@@ -148,10 +148,10 @@
             </thead>
             <tbody>
             <tr th:each="r : ${modello4.righeAnimali}">
-                <td th:text="${r.specie}">GALLUS GALLUS</td>
-                <td class="text-center" th:text="${r.quantita}">25</td>
-                <td>Scatole di cartone</td>
-                <td th:text="${r.codiceProvenienza}">023PD017</td>
+                <td th:text="${r.specie}"></td>
+                <td class="text-center" th:text="${r.quantita}"></td>
+                <td th:text="${r.contenitori}"></td>
+                <td th:text="${r.codiceProvenienza}"></td>
             </tr>
             </tbody>
         </table>
@@ -169,21 +169,21 @@
         <div class="bold" style="font-size: 1.5em">DESTINAZIONE</div>
         <div class="mt-4 small-text">
             Gli animali sono destinati all'allevamento rurale del Sig. <span class="bold"
-                                                                             th:text="${modello4.nomeCompletoCliente}">Faiella Antonio</span>
-            Comune di <span class="bold" th:text="${modello4.comuneCliente}">Cava Dei Tirreni</span>
+                                                                             th:text="${modello4.nomeCompletoCliente}"></span>
+            Comune di <span class="bold" th:text="${modello4.comuneCliente}"></span>
         </div>
         <table class="tbl mt-4">
             <tr>
                 <td class="bold">Cognome e Nome</td>
-                <td style="width: 75%;" th:text="${modello4.nomeCompletoCliente}">Faiella Antonio</td>
+                <td style="width: 75%;" th:text="${modello4.nomeCompletoCliente}"></td>
             </tr>
             <tr>
                 <td class="bold">Indirizzo</td>
-                <td th:text="${modello4.indirizzoCliente}">Via Carlo Santoro N 13 SA</td>
+                <td th:text="${modello4.indirizzoCliente}"></td>
             </tr>
             <tr>
                 <td class="bold">Data di acquisto</td>
-                <td th:text="${modello4.dataOrdine}">17/02/2022</td>
+                <td th:text="${modello4.dataOrdine}"></td>
             </tr>
         </table>
     </div>
@@ -204,7 +204,7 @@
     </div>
 
     <div class="mt-8 small-text">
-        Doc NUM <span class="bold" th:text="${modello4.riferimentoOrdine}">4994</span>
+        Doc NUM <span class="bold" th:text="${modello4.riferimentoOrdine}"></span>
         Rif <span>SC</span>
     </div>
 

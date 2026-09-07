@@ -151,6 +151,7 @@ public class DocumentoService {
                         .specie(riga.getSpecie())
                         .quantita(riga.getQuantita())
                         .codiceProvenienza(riga.getCodiciDiProvenienza())
+                        .contenitori(riga.getContenitori())
                         .build())
                 .toList());
         return modello4;
