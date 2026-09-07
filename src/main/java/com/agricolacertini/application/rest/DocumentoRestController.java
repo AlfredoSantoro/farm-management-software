@@ -40,6 +40,22 @@ public class DocumentoRestController {
                 .body(pdf);
     }
 
+    @GetMapping("/modello4/{ordineId}")
+    public ResponseEntity<byte[]> getModello4Pdf(@PathVariable Long ordineId) {
+        byte[] pdf = documentoService.generaPdfModello4Esistente(ordineId);
+        String filename = "MODELLO4_" + ordineId + ".pdf";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(
+                ContentDisposition.inline()
+                        .filename(filename)
+                        .build()
+        );
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdf);
+    }
+
 //    @GetMapping("/{ordineId}/documenti-zip")
 //    public ResponseEntity<byte[]> getDocumentiPerOrdine(@PathVariable Long ordineId) throws IOException {
 //        DocumentDto documentDto = this.documentoService.getDocumentiPerOrdine(ordineId);

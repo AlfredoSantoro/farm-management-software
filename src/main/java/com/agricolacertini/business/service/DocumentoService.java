@@ -1,6 +1,7 @@
 package com.agricolacertini.business.service;
 
 import com.agricolacertini.application.model.domain.*;
+import com.agricolacertini.business.exception.Modello4NotFoundException;
 import com.agricolacertini.business.util.Parser;
 import com.agricolacertini.persistence.entity.Modello04;
 import com.agricolacertini.persistence.entity.Ordine;
@@ -66,6 +67,17 @@ public class DocumentoService {
         }
 
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] generaPdfModello4Esistente(Long ordineId) {
+        // rigenera il pdf del modello04 a partire dai dati correnti gia' salvati (Modello04 + Modello4Riga),
+        // senza creare o modificare alcun record: ad ogni chiamata riflette lo stato piu' recente sul db
+        Modello04 modello4 = modello04Repository.findByOrdineId(ordineId)
+                .orElseThrow(() -> new Modello4NotFoundException("Modello04 non trovato per l'ordine con id " + ordineId));
+
+        Modello4DTO contextObject = this.getModello4DTO(modello4);
+        return this.generaPdf(DocumentoType.MODELLO4, contextObject);
     }
 
     private byte[] generaSingoloDocumento(DocumentoType type, Ordine ordine) {

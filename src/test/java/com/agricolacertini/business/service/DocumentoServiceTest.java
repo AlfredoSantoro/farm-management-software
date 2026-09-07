@@ -4,6 +4,7 @@ import com.agricolacertini.application.model.domain.DocumentiVenditaResult;
 import com.agricolacertini.application.model.domain.DocumentoType;
 import com.agricolacertini.application.model.domain.Modello4DTO;
 import com.agricolacertini.application.model.domain.SchedaVaccinazioneDto;
+import com.agricolacertini.business.exception.Modello4NotFoundException;
 import com.agricolacertini.persistence.entity.*;
 import com.agricolacertini.persistence.repository.Modello04Repository;
 import com.agricolacertini.persistence.repository.SchedaVaccinazioneRepository;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -50,7 +52,7 @@ class DocumentoServiceTest {
     @BeforeEach
     void setUp() {
         Ordine ordine = buildOrdine();
-        when(ordineService.findById(1L)).thenReturn(ordine);
+        lenient().when(ordineService.findById(1L)).thenReturn(ordine);
 
         lenient().when(modello04Repository.save(any(Modello04.class))).thenAnswer(invocation -> {
             Modello04 m = invocation.getArgument(0);
@@ -226,5 +228,36 @@ class DocumentoServiceTest {
         assertThat(salvata.getId()).isEqualTo(7L);
         assertThat(salvata.getBlobName()).isEqualTo("vendite/2025/vecchia.pdf");
         assertThat(salvata.getNomeFile()).isNotEqualTo("vecchia.pdf");
+    }
+
+    @Test
+    void generaPdfModello4Esistente_existingModello4_returnsPdfBuiltFromEntityData() {
+        Modello04 esistente = buildModello04ConRighe();
+        when(modello04Repository.findByOrdineId(1L)).thenReturn(Optional.of(esistente));
+        ArgumentCaptor<Context> contextCaptor = ArgumentCaptor.forClass(Context.class);
+
+        byte[] pdf = documentoService.generaPdfModello4Esistente(1L);
+
+        assertThat(pdf).isNotEmpty();
+        verify(templateEngine).process(eq("modello4-pdf"), contextCaptor.capture());
+        Modello4DTO modello4 = (Modello4DTO) contextCaptor.getValue().getVariable("modello4");
+        assertThat(modello4.getNomeCompletoCliente()).isEqualTo("Giulia Bianchi");
+        assertThat(modello4.getComuneCliente()).isEqualTo("Siena");
+        assertThat(modello4.getRigheAnimali()).hasSize(1);
+        assertThat(modello4.getRigheAnimali().get(0).getQuantita()).isEqualTo(9);
+        assertThat(modello4.getRigheAnimali().get(0).getCodiceProvenienza()).isEqualTo("IT999");
+        // nessun record viene creato o aggiornato: e' solo una rigenerazione del pdf dai dati esistenti
+        verify(modello04Repository, never()).save(any(Modello04.class));
+        verify(ordineService, never()).findById(any());
+    }
+
+    @Test
+    void generaPdfModello4Esistente_missingModello4_throwsModello4NotFoundException() {
+        when(modello04Repository.findByOrdineId(42L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> documentoService.generaPdfModello4Esistente(42L))
+                .isInstanceOf(Modello4NotFoundException.class);
+
+        verify(templateEngine, never()).process(anyString(), any(Context.class));
     }
 }
