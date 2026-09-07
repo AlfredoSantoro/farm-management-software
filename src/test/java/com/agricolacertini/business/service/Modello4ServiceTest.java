@@ -1,10 +1,13 @@
 package com.agricolacertini.business.service;
 
-import com.agricolacertini.application.model.api.modello4.Modello4DettaglioRequest;
+import com.agricolacertini.application.model.api.modello4.Modello4Response;
+import com.agricolacertini.application.model.api.modello4.Modello4RigaRequest;
 import com.agricolacertini.application.model.api.modello4.Modello4UpdateRequest;
 import com.agricolacertini.business.exception.Modello4NotFoundException;
+import com.agricolacertini.business.mapper.Modello4Mapper;
 import com.agricolacertini.persistence.entity.*;
 import com.agricolacertini.persistence.repository.Modello04Repository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -28,8 +31,38 @@ class Modello4ServiceTest {
     @Mock
     private Modello04Repository modello04Repository;
 
+    @Mock
+    private Modello4Mapper modello4Mapper;
+
     @InjectMocks
     private Modello4Service modello4Service;
+
+    @BeforeEach
+    void setUpMapperAnswers() {
+        // il mapper reale copia i campi editabili dal dto all'entita': qui simuliamo lo stesso
+        // comportamento cosi' da poter verificare l'orchestrazione fatta dal service sui dati risultanti
+        lenient().doAnswer(invocation -> {
+            Modello4UpdateRequest dto = invocation.getArgument(0);
+            Modello04 entity = invocation.getArgument(1);
+            entity.setDataDocumento(dto.getDataDocumento());
+            entity.setClienteNome(dto.getClienteNome());
+            entity.setClienteCognome(dto.getClienteCognome());
+            entity.setClienteIndirizzo(dto.getClienteIndirizzo());
+            entity.setClienteComune(dto.getClienteComune());
+            entity.setClienteProvincia(dto.getClienteProvincia());
+            return null;
+        }).when(modello4Mapper).updateModello4FromRequest(any(), any());
+
+        lenient().doAnswer(invocation -> {
+            Modello4RigaRequest dto = invocation.getArgument(0);
+            Modello4Riga entity = invocation.getArgument(1);
+            entity.setSpecie(dto.getSpecie());
+            entity.setContenitori(dto.getContenitori());
+            entity.setQuantita(dto.getQuantita());
+            entity.setCodiciDiProvenienza(dto.getCodiciDiProvenienza());
+            return null;
+        }).when(modello4Mapper).updateRigaFromRequest(any(), any());
+    }
 
     @Test
     void creaModello4_populatesHeaderAndRigheFromOrdine() {
@@ -205,35 +238,34 @@ class Modello4ServiceTest {
         return modello4;
     }
 
-    private Modello4UpdateRequest buildUpdateRequest(Long idOrdine, List<Modello4DettaglioRequest> dettagli) {
+    private Modello4UpdateRequest buildUpdateRequest(List<Modello4RigaRequest> righe) {
         Modello4UpdateRequest request = new Modello4UpdateRequest();
-        request.setIdOrdine(idOrdine);
-        request.setData(LocalDate.of(2026, 5, 1));
-        request.setNomeCliente("NuovoNome");
-        request.setCognomeCliente("NuovoCognome");
-        request.setIndirizzoCliente("Nuovo Indirizzo");
-        request.setComuneCliente("Siena");
-        request.setProvinciaCliente("SI");
-        request.setDettagli(dettagli);
+        request.setDataDocumento(LocalDate.of(2026, 5, 1));
+        request.setClienteNome("NuovoNome");
+        request.setClienteCognome("NuovoCognome");
+        request.setClienteIndirizzo("Nuovo Indirizzo");
+        request.setClienteComune("Siena");
+        request.setClienteProvincia("SI");
+        request.setRighe(righe);
         return request;
     }
 
     @Test
-    void aggiornaModello4DaRichiesta_updatesHeaderAndMatchingRigheInPlace() {
+    void aggiornaModello4DaRichiesta_updatesHeaderAndMatchingRigheInPlaceById() {
         Modello04 esistente = buildModello04ConDueRighe();
         when(modello04Repository.findByOrdineId(1L)).thenReturn(Optional.of(esistente));
         when(modello04Repository.save(any(Modello04.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Modello4DettaglioRequest dettaglioRiga1 = new Modello4DettaglioRequest();
-        dettaglioRiga1.setId(101L);
-        dettaglioRiga1.setSpecie("Chianina modificata");
-        dettaglioRiga1.setQuantita(7);
-        dettaglioRiga1.setContenitori("2 gabbie");
-        dettaglioRiga1.setCodiceProvenienza("IT777");
+        Modello4RigaRequest rigaRequest = new Modello4RigaRequest();
+        rigaRequest.setId(1L); // id proprio della Modello4Riga, non l'idDettaglioOrdine (101L)
+        rigaRequest.setSpecie("Chianina modificata");
+        rigaRequest.setQuantita(7);
+        rigaRequest.setContenitori("2 gabbie");
+        rigaRequest.setCodiciDiProvenienza("IT777");
 
-        Modello4UpdateRequest request = buildUpdateRequest(1L, List.of(dettaglioRiga1));
+        Modello4UpdateRequest request = buildUpdateRequest(List.of(rigaRequest));
 
-        modello4Service.aggiornaModello4DaRichiesta(request);
+        modello4Service.aggiornaModello4DaRichiesta(1L, request);
 
         ArgumentCaptor<Modello04> captor = ArgumentCaptor.forClass(Modello04.class);
         verify(modello04Repository).save(captor.capture());
@@ -252,17 +284,18 @@ class Modello4ServiceTest {
         // nessuna riga creata/duplicata: ne esistevano 2, restano 2
         assertThat(salvato.getRighe()).hasSize(2);
 
-        // solo la riga corrispondente al dettaglio richiesto viene aggiornata
+        // solo la riga corrispondente all'id richiesto viene aggiornata, e il suo id non cambia
         Modello4Riga rigaAggiornata = salvato.getRighe().stream()
-                .filter(r -> r.getIdDettaglioOrdine().equals(101L)).findFirst().orElseThrow();
+                .filter(r -> r.getId().equals(1L)).findFirst().orElseThrow();
         assertThat(rigaAggiornata.getSpecie()).isEqualTo("Chianina modificata");
         assertThat(rigaAggiornata.getQuantita()).isEqualTo(7);
         assertThat(rigaAggiornata.getContenitori()).isEqualTo("2 gabbie");
         assertThat(rigaAggiornata.getCodiciDiProvenienza()).isEqualTo("IT777");
+        assertThat(rigaAggiornata.getIdDettaglioOrdine()).isEqualTo(101L);
 
         // la riga non toccata dalla richiesta resta invariata
         Modello4Riga rigaInvariata = salvato.getRighe().stream()
-                .filter(r -> r.getIdDettaglioOrdine().equals(102L)).findFirst().orElseThrow();
+                .filter(r -> r.getId().equals(2L)).findFirst().orElseThrow();
         assertThat(rigaInvariata.getSpecie()).isEqualTo("Maremmana");
         assertThat(rigaInvariata.getQuantita()).isEqualTo(2);
     }
@@ -271,32 +304,76 @@ class Modello4ServiceTest {
     void aggiornaModello4DaRichiesta_missingModello4_throwsModello4NotFoundException() {
         when(modello04Repository.findByOrdineId(99L)).thenReturn(Optional.empty());
 
-        Modello4DettaglioRequest dettaglioRequest = new Modello4DettaglioRequest();
-        dettaglioRequest.setId(101L);
-        dettaglioRequest.setSpecie("Chianina");
-        dettaglioRequest.setQuantita(1);
-        dettaglioRequest.setCodiceProvenienza("IT001");
-        Modello4UpdateRequest request = buildUpdateRequest(99L, List.of(dettaglioRequest));
+        Modello4RigaRequest rigaRequest = new Modello4RigaRequest();
+        rigaRequest.setId(1L);
+        rigaRequest.setSpecie("Chianina");
+        rigaRequest.setQuantita(1);
+        rigaRequest.setCodiciDiProvenienza("IT001");
+        Modello4UpdateRequest request = buildUpdateRequest(List.of(rigaRequest));
 
-        assertThatThrownBy(() -> modello4Service.aggiornaModello4DaRichiesta(request))
+        assertThatThrownBy(() -> modello4Service.aggiornaModello4DaRichiesta(99L, request))
                 .isInstanceOf(Modello4NotFoundException.class);
         verify(modello04Repository, never()).save(any());
     }
 
     @Test
-    void aggiornaModello4DaRichiesta_unknownDettaglioId_throwsBadRequest() {
+    void aggiornaModello4DaRichiesta_unknownRigaId_throwsBadRequest() {
         Modello04 esistente = buildModello04ConDueRighe();
         when(modello04Repository.findByOrdineId(1L)).thenReturn(Optional.of(esistente));
 
-        Modello4DettaglioRequest dettaglioSconosciuto = new Modello4DettaglioRequest();
-        dettaglioSconosciuto.setId(999L);
-        dettaglioSconosciuto.setSpecie("Chianina");
-        dettaglioSconosciuto.setQuantita(1);
-        dettaglioSconosciuto.setCodiceProvenienza("IT001");
-        Modello4UpdateRequest request = buildUpdateRequest(1L, List.of(dettaglioSconosciuto));
+        Modello4RigaRequest rigaSconosciuta = new Modello4RigaRequest();
+        rigaSconosciuta.setId(999L);
+        rigaSconosciuta.setSpecie("Chianina");
+        rigaSconosciuta.setQuantita(1);
+        rigaSconosciuta.setCodiciDiProvenienza("IT001");
+        Modello4UpdateRequest request = buildUpdateRequest(List.of(rigaSconosciuta));
 
-        assertThatThrownBy(() -> modello4Service.aggiornaModello4DaRichiesta(request))
+        assertThatThrownBy(() -> modello4Service.aggiornaModello4DaRichiesta(1L, request))
                 .isInstanceOf(ResponseStatusException.class);
         verify(modello04Repository, never()).save(any());
+    }
+
+    @Test
+    void aggiornaModello4DaRichiesta_neverModifiesRigaId() {
+        Modello04 esistente = buildModello04ConDueRighe();
+        when(modello04Repository.findByOrdineId(1L)).thenReturn(Optional.of(esistente));
+        when(modello04Repository.save(any(Modello04.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Modello4RigaRequest rigaRequest = new Modello4RigaRequest();
+        rigaRequest.setId(1L);
+        rigaRequest.setSpecie("Chianina modificata");
+        rigaRequest.setQuantita(7);
+        rigaRequest.setCodiciDiProvenienza("IT777");
+        Modello4UpdateRequest request = buildUpdateRequest(List.of(rigaRequest));
+
+        modello4Service.aggiornaModello4DaRichiesta(1L, request);
+
+        // gli id delle righe (e il riferimento al DettaglioOrdine) restano invariati
+        assertThat(esistente.getRighe().get(0).getId()).isEqualTo(1L);
+        assertThat(esistente.getRighe().get(0).getIdDettaglioOrdine()).isEqualTo(101L);
+        assertThat(esistente.getRighe().get(1).getId()).isEqualTo(2L);
+        assertThat(esistente.getRighe().get(1).getIdDettaglioOrdine()).isEqualTo(102L);
+    }
+
+    @Test
+    void getModello4_existingRecord_returnsMappedResponse() {
+        Modello04 esistente = buildModello04ConDueRighe();
+        Modello4Response response = new Modello4Response();
+        when(modello04Repository.findByOrdineId(1L)).thenReturn(Optional.of(esistente));
+        when(modello4Mapper.toResponse(esistente)).thenReturn(response);
+
+        Modello4Response result = modello4Service.getModello4(1L);
+
+        assertThat(result).isSameAs(response);
+        verify(modello04Repository, never()).save(any());
+    }
+
+    @Test
+    void getModello4_missingRecord_throwsModello4NotFoundException() {
+        when(modello04Repository.findByOrdineId(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> modello4Service.getModello4(99L))
+                .isInstanceOf(Modello4NotFoundException.class);
+        verify(modello4Mapper, never()).toResponse(any());
     }
 }

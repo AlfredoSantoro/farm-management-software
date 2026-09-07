@@ -8,14 +8,14 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Modello4DettaglioRequest {
+public class Modello4RigaRequest {
     @NotNull
     private Long id;
     @NotNull
     private String specie;
-    @NotNull
-    private Integer quantita;
     private String contenitori;
     @NotNull
-    private String codiceProvenienza;
+    private Integer quantita;
+    @NotNull
+    private String codiciDiProvenienza;
 }

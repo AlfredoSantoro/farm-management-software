@@ -15,20 +15,18 @@ import java.util.List;
 @AllArgsConstructor
 public class Modello4UpdateRequest {
     @NotNull
-    private Long idOrdine;
+    private LocalDate dataDocumento;
     @NotNull
-    private LocalDate data;
+    private String clienteNome;
     @NotNull
-    private String nomeCliente;
+    private String clienteCognome;
     @NotNull
-    private String cognomeCliente;
+    private String clienteIndirizzo;
     @NotNull
-    private String indirizzoCliente;
+    private String clienteComune;
     @NotNull
-    private String comuneCliente;
-    @NotNull
-    private String provinciaCliente;
+    private String clienteProvincia;
     @NotEmpty
     @Valid
-    private List<Modello4DettaglioRequest> dettagli;
+    private List<Modello4RigaRequest> righe;
 }
