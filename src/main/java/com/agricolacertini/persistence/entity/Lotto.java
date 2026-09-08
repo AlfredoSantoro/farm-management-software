@@ -42,6 +42,9 @@ public class Lotto {
     @Column(name = "numero_morti")
     private Integer numeroMorti = 0;
 
+    @Column(name = "data_morte")
+    private LocalDate dataMorte;
+
 /*    @Version
     @Column(name = "VERSION")
     private Long version;*/

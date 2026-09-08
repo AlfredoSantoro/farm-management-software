@@ -1,6 +1,8 @@
 package com.agricolacertini.business.mapper;
 
 import com.agricolacertini.application.model.api.lotti.LottiLocaleDTO;
+import com.agricolacertini.application.model.api.lotti.LottoDTODashboard;
+import com.agricolacertini.application.model.api.lotti.LottoDtoMapperInput;
 import com.agricolacertini.persistence.entity.Animale;
 import com.agricolacertini.persistence.entity.Fornitore;
 import com.agricolacertini.persistence.entity.Locale;
@@ -59,5 +61,35 @@ class LottoMapperTest {
         assertThat(dto.getDataDiNascita()).isEqualTo(LocalDate.of(2024, 1, 1));
         assertThat(dto.getPrezzoUnitario()).isEqualTo(new BigDecimal("100.50"));
         assertThat(dto.getQuantita()).isEqualTo(37);
+    }
+
+    @Test
+    void toDTO_mapsDataMorte() {
+        Lotto lotto = new Lotto();
+        lotto.setAnimale(new Animale());
+        lotto.setFornitore(new Fornitore());
+        lotto.setLocale(new Locale());
+        lotto.setNumeroMorti(13);
+        lotto.setDataMorte(LocalDate.of(2024, 6, 1));
+
+        LottoDTODashboard dto = mapper.toDTO(lotto);
+
+        assertThat(dto.getDataMorte()).isEqualTo(LocalDate.of(2024, 6, 1));
+    }
+
+    @Test
+    void toEntity_mapsDataMorte() {
+        LottoDtoMapperInput input = LottoDtoMapperInput.builder()
+                .dataDiNascita(LocalDate.of(2024, 1, 1))
+                .quantitaIniziale(50)
+                .quantitaCorrente(37)
+                .numeroMorti(13)
+                .dataMorte(LocalDate.of(2024, 6, 1))
+                .prezzoUnitario(new BigDecimal("100.50"))
+                .build();
+
+        Lotto entity = mapper.toEntity(input);
+
+        assertThat(entity.getDataMorte()).isEqualTo(LocalDate.of(2024, 6, 1));
     }
 }

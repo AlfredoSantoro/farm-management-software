@@ -19,5 +19,6 @@ public class LottoDTODashboard {
     private Integer quantitaIniziale;
     private Integer quantitaCorrente;
     private Integer numeroMorti;
+    private LocalDate dataMorte;
     private BigDecimal prezzoUnitario;
 }

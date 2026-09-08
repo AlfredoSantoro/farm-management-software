@@ -126,6 +126,7 @@ public class LottoService {
                         .quantitaIniziale(lottoDTO.getQuantitaIniziale())
                         .quantitaCorrente(lottoDTO.getQuantitaCorrente() - lottoDTO.getNumeroMorti())
                         .numeroMorti(lottoDTO.getNumeroMorti())
+                .dataMorte(lottoDTO.getDataMorte())
                         .prezzoUnitario(lottoDTO.getPrezzoUnitario())
                 .build());
 
@@ -191,6 +192,7 @@ public class LottoService {
         lottoToUpdate.setQuantitaIniziale(lottoDTOUpdate.getQuantitaIniziale());
         lottoToUpdate.setQuantitaCorrente(lottoDTOUpdate.getQuantitaCorrente() - lottoDTOUpdate.getNumeroMorti());
         lottoToUpdate.setNumeroMorti(lottoDTOUpdate.getNumeroMorti());
+        lottoToUpdate.setDataMorte(lottoDTOUpdate.getDataMorte());
         lottoToUpdate.setPrezzoUnitario(lottoDTOUpdate.getPrezzoUnitario());
         lottoToUpdate.setAnimale(this.animaleRepository.getReferenceById(lottoDTOUpdate.getAnimaleId()));
         lottoToUpdate.setLocale(this.localeRepository.getReferenceById(lottoDTOUpdate.getLocaleId()));
