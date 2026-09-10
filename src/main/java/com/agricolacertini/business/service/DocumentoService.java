@@ -219,7 +219,8 @@ public class DocumentoService {
         dto.setMangimi(Parser.parseNoteMangime(ordine.getNoteMangime()));
         dto.setScatole(Parser.parseNoteScatole(ordine.getNoteScatole()));
         dto.setTotaleOrdine(dto.getTotaleSpesaAnimali().add(dto.getMangimi().stream().map(Mangime::getTotale).reduce(BigDecimal.ZERO, BigDecimal::add))
-                .add(dto.getScatole().stream().map(Scatole::getTotale).reduce(BigDecimal.ZERO, BigDecimal::add)));
+                .add(dto.getScatole().stream().map(Scatole::getTotale).reduce(BigDecimal.ZERO, BigDecimal::add)).subtract(ordine.getSconto() != null ? ordine.getSconto() : BigDecimal.ZERO));
+        dto.setSconto(ordine.getSconto() != null ? ordine.getSconto() : BigDecimal.ZERO);
         dto.setNumeroDocumento(numeroDocumento);
         return dto;
     }

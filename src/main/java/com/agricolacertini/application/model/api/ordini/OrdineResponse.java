@@ -20,6 +20,7 @@ public class OrdineResponse {
     private String noteMangime;
     private BigDecimal totaleScatole;
     private BigDecimal totaleMangime;
+    private BigDecimal sconto;
     private BigDecimal totaleOrdine;
     private List<DettaglioOrdineResponse> dettagli;
     // flag/info documenti associati

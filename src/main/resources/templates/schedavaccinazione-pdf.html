@@ -322,6 +322,17 @@
                     </div>
                 </td>
 
+                <!-- Sconto ordine -->
+                <td style="width: 10%; vertical-align: top;">
+                    <div class="box">
+                        <div class="box-title">Sconto €</div>
+                        <div class="totale-box">
+                            € <span
+                                th:text="${#numbers.formatDecimal(ordine.sconto, 1, 'POINT', 2, 'POINT')}">328,50</span>
+                        </div>
+                    </div>
+                </td>
+
                 <!-- Totale ordine -->
                 <td style="width: 20%; vertical-align: top;">
                     <div class="box">

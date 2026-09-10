@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -68,7 +70,7 @@ class OrdineServiceTest {
         return request;
     }
 
-    private void stubCommonCollaborators(OrdineType orderType) {
+    private void stubClienteELotto() {
         Cliente cliente = new Cliente();
         cliente.setId(1L);
         when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
@@ -77,6 +79,10 @@ class OrdineServiceTest {
         lotto.setId(10L);
         lotto.setQuantitaCorrente(5);
         when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+    }
+
+    private void stubCommonCollaborators(OrdineType orderType) {
+        stubClienteELotto();
 
         Ordine mappedOrdine = new Ordine();
         mappedOrdine.setOrderType(orderType);
@@ -144,10 +150,62 @@ class OrdineServiceTest {
         verify(modello4Service, never()).creaModello4(any());
     }
 
-    private List<DettaglioOrdine> ordineRepositorySavedOrdine() {
+    private Ordine capturedSavedOrdine() {
         org.mockito.ArgumentCaptor<Ordine> captor = org.mockito.ArgumentCaptor.forClass(Ordine.class);
         verify(ordineRepository).save(captor.capture());
-        return captor.getValue().getDettagli();
+        return captor.getValue();
+    }
+
+    private List<DettaglioOrdine> ordineRepositorySavedOrdine() {
+        return capturedSavedOrdine().getDettagli();
+    }
+
+    @Test
+    void createOrdine_withSconto_subtractsDiscountFromTotale() {
+        stubClienteELotto();
+        Ordine mappedOrdine = new Ordine();
+        mappedOrdine.setOrderType(OrdineType.MACELLATO);
+        mappedOrdine.setSconto(new BigDecimal("3.00"));
+        when(ordineMapper.toEntity(any(OrdineCreateRequest.class))).thenReturn(mappedOrdine);
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenReturn(new DettaglioOrdine());
+        when(ordineRepository.save(any(Ordine.class))).thenAnswer(invocation -> {
+            Ordine o = invocation.getArgument(0);
+            o.setId(100L);
+            return o;
+        });
+
+        // dettaglio: quantita 2 x prezzoUnitario 5.0 = 10.0, spesaMangime ZERO -> totale pre-sconto 10.0
+        ordineService.createOrdine(buildRequest(OrdineType.MACELLATO));
+
+        Ordine saved = capturedSavedOrdine();
+        assertThat(saved.getSconto()).isEqualTo(new BigDecimal("3.00"));
+        assertThat(saved.getTotale()).isEqualTo(7.0);
+    }
+
+    @Test
+    void createOrdine_withoutSconto_totaleUnaffected() {
+        stubCommonCollaborators(OrdineType.MACELLATO);
+
+        ordineService.createOrdine(buildRequest(OrdineType.MACELLATO));
+
+        Ordine saved = capturedSavedOrdine();
+        assertThat(saved.getSconto()).isNull();
+        assertThat(saved.getTotale()).isEqualTo(10.0);
+    }
+
+    @Test
+    void createOrdine_withScontoExceedingTotale_throwsBadRequest() {
+        stubClienteELotto();
+        Ordine mappedOrdine = new Ordine();
+        mappedOrdine.setOrderType(OrdineType.MACELLATO);
+        mappedOrdine.setSconto(new BigDecimal("999.00")); // supera il totale (10.0) calcolato dai dettagli
+        when(ordineMapper.toEntity(any(OrdineCreateRequest.class))).thenReturn(mappedOrdine);
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenReturn(new DettaglioOrdine());
+
+        assertThatThrownBy(() -> ordineService.createOrdine(buildRequest(OrdineType.MACELLATO)))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("sconto");
+        verify(ordineRepository, never()).save(any());
     }
 
     @Test
@@ -265,5 +323,157 @@ class OrdineServiceTest {
         assertThat(response.getModello04()).isNull();
         verify(documentoService, never()).generaDocumentiVendita(any(), any());
         verify(modello4Service, never()).aggiornaModello4(any());
+    }
+
+    private void stubUpdateOrdineFromDtoCopyingSconto() {
+        doAnswer(invocation -> {
+            OrdineUpdateRequest dto = invocation.getArgument(0);
+            Ordine target = invocation.getArgument(1);
+            if (dto.getSconto() != null) {
+                target.setSconto(dto.getSconto());
+            }
+            return null;
+        }).when(ordineMapper).updateOrdineFromDto(any(OrdineUpdateRequest.class), any(Ordine.class));
+    }
+
+    @Test
+    void updateOrdine_withNewSconto_subtractsDiscountFromTotale() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
+
+        Lotto lotto = new Lotto();
+        lotto.setId(10L);
+        lotto.setQuantitaCorrente(5);
+
+        Ordine ordine = new Ordine();
+        ordine.setId(70L);
+        ordine.setOrderType(OrdineType.MACELLATO);
+
+        when(ordineRepository.findById(70L)).thenReturn(Optional.of(ordine));
+        when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenAnswer(invocation -> {
+            DettaglioOrdineRequest dto = invocation.getArgument(0);
+            DettaglioOrdine det = new DettaglioOrdine();
+            det.setQuantita(dto.getQuantita());
+            det.setPrezzoUnitario(BigDecimal.valueOf(dto.getPrezzoUnitario()));
+            return det;
+        });
+        stubUpdateOrdineFromDtoCopyingSconto();
+        when(ordineRepository.save(any(Ordine.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        DettaglioOrdineRequest dettaglio = new DettaglioOrdineRequest();
+        dettaglio.setIdLotto(10L);
+        dettaglio.setQuantita(2);
+        dettaglio.setPrezzoUnitario(5.0);
+        dettaglio.setVenditaType(VenditaType.PER_UNITA);
+
+        OrdineUpdateRequest request = new OrdineUpdateRequest();
+        request.setData(LocalDate.now());
+        request.setIdCliente(1L);
+        request.setStato(StatoOrdine.CONFERMATO);
+        request.setSpesaMangime(BigDecimal.ZERO);
+        request.setSconto(new BigDecimal("4.00"));
+        request.setDettagli(List.of(dettaglio));
+
+        ordineService.updateOrdine(70L, request);
+
+        // dettaglio: quantita 2 x prezzoUnitario 5.0 = 10.0, sconto 4.0 -> totale 6.0
+        assertThat(ordine.getSconto()).isEqualTo(new BigDecimal("4.00"));
+        assertThat(ordine.getTotale()).isEqualTo(6.0);
+    }
+
+    @Test
+    void updateOrdine_withoutScontoInRequest_preservesExistingSconto() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
+
+        Lotto lotto = new Lotto();
+        lotto.setId(10L);
+        lotto.setQuantitaCorrente(5);
+
+        Ordine ordine = new Ordine();
+        ordine.setId(71L);
+        ordine.setOrderType(OrdineType.MACELLATO);
+        ordine.setSconto(new BigDecimal("2.00")); // sconto gia' presente sull'ordine esistente
+
+        when(ordineRepository.findById(71L)).thenReturn(Optional.of(ordine));
+        when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenAnswer(invocation -> {
+            DettaglioOrdineRequest dto = invocation.getArgument(0);
+            DettaglioOrdine det = new DettaglioOrdine();
+            det.setQuantita(dto.getQuantita());
+            det.setPrezzoUnitario(BigDecimal.valueOf(dto.getPrezzoUnitario()));
+            return det;
+        });
+        // simula la semantica reale del mapper (NullValuePropertyMappingStrategy.IGNORE):
+        // uno sconto assente nella request non azzera quello gia' persistito
+        stubUpdateOrdineFromDtoCopyingSconto();
+        when(ordineRepository.save(any(Ordine.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        DettaglioOrdineRequest dettaglio = new DettaglioOrdineRequest();
+        dettaglio.setIdLotto(10L);
+        dettaglio.setQuantita(2);
+        dettaglio.setPrezzoUnitario(5.0);
+        dettaglio.setVenditaType(VenditaType.PER_UNITA);
+
+        OrdineUpdateRequest request = new OrdineUpdateRequest();
+        request.setData(LocalDate.now());
+        request.setIdCliente(1L);
+        request.setStato(StatoOrdine.CONFERMATO);
+        request.setSpesaMangime(BigDecimal.ZERO);
+        // sconto non impostato nella request (null)
+        request.setDettagli(List.of(dettaglio));
+
+        ordineService.updateOrdine(71L, request);
+
+        assertThat(ordine.getSconto()).isEqualTo(new BigDecimal("2.00"));
+        assertThat(ordine.getTotale()).isEqualTo(8.0); // 10.0 - 2.0
+    }
+
+    @Test
+    void updateOrdine_withScontoExceedingTotale_throwsBadRequest() {
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        when(clientService.findById(1L)).thenReturn(Optional.of(cliente));
+
+        Lotto lotto = new Lotto();
+        lotto.setId(10L);
+        lotto.setQuantitaCorrente(5);
+
+        Ordine ordine = new Ordine();
+        ordine.setId(72L);
+        ordine.setOrderType(OrdineType.MACELLATO);
+
+        when(ordineRepository.findById(72L)).thenReturn(Optional.of(ordine));
+        when(lottoService.getById(10L)).thenReturn(Optional.of(lotto));
+        when(ordineMapper.toDettaglioEntity(any(DettaglioOrdineRequest.class))).thenAnswer(invocation -> {
+            DettaglioOrdineRequest dto = invocation.getArgument(0);
+            DettaglioOrdine det = new DettaglioOrdine();
+            det.setQuantita(dto.getQuantita());
+            det.setPrezzoUnitario(BigDecimal.valueOf(dto.getPrezzoUnitario()));
+            return det;
+        });
+        stubUpdateOrdineFromDtoCopyingSconto();
+
+        DettaglioOrdineRequest dettaglio = new DettaglioOrdineRequest();
+        dettaglio.setIdLotto(10L);
+        dettaglio.setQuantita(2);
+        dettaglio.setPrezzoUnitario(5.0);
+        dettaglio.setVenditaType(VenditaType.PER_UNITA);
+
+        OrdineUpdateRequest request = new OrdineUpdateRequest();
+        request.setData(LocalDate.now());
+        request.setIdCliente(1L);
+        request.setStato(StatoOrdine.CONFERMATO);
+        request.setSpesaMangime(BigDecimal.ZERO);
+        request.setSconto(new BigDecimal("999.00")); // supera il totale (10.0) calcolato dai dettagli
+        request.setDettagli(List.of(dettaglio));
+
+        assertThatThrownBy(() -> ordineService.updateOrdine(72L, request))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("sconto");
+        verify(ordineRepository, never()).save(any());
     }
 }

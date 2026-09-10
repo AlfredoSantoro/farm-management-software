@@ -24,5 +24,6 @@ public class SchedaVaccinazioneDto {
     private List<Mangime> mangimi;
     private List<Scatole> scatole;
     private BigDecimal totaleOrdine;
+    private BigDecimal sconto;
     private Long numeroDocumento;
 }

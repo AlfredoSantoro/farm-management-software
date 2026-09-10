@@ -57,6 +57,9 @@ public class Ordine {
     @Column(name = "SPESA_MANGIME")
     private BigDecimal spesaMangime;
 
+    @Column(name = "SCONTO")
+    private BigDecimal sconto;
+
     @Column(name = "TOTALE", nullable = false)
     private Double totale;
 

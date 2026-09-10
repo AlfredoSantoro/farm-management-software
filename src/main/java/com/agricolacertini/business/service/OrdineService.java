@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.atomic.DoubleAdder;
 
@@ -66,11 +67,9 @@ public class OrdineService {
         ordine.setCliente(cliente);
         // gestione lotti e dettagli ordine
         this.manageLottiAndDettagliOrdine(request.getDettagli(), ordine, totaleOrdine);
-        // set totale ordine
-        if (request.getSpesaMangime() != null)
-            ordine.setTotale(request.getSpesaMangime().doubleValue() + totaleOrdine.doubleValue());
-        if (request.getSpesaScatole() != null)
-            ordine.setTotale(ordine.getTotale() + request.getSpesaScatole().doubleValue());
+        // set totale ordine (applicando l'eventuale sconto)
+        ordine.setTotale(this.calcolaTotaleOrdine(request.getSpesaMangime(), request.getSpesaScatole(),
+                ordine.getSconto(), totaleOrdine));
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
 
@@ -107,11 +106,9 @@ public class OrdineService {
         ordine.removeDettagliAndUpdateLottoQnt();
         // gestione lotti e dettagli ordine
         manageLottiAndDettagliOrdine(request.getDettagli(), ordine, totaleOrdine);
-        // set totale ordine
-        if (request.getSpesaMangime() != null)
-            ordine.setTotale(request.getSpesaMangime().doubleValue() + totaleOrdine.doubleValue());
-        if (request.getSpesaScatole() != null)
-            ordine.setTotale(ordine.getTotale() + request.getSpesaScatole().doubleValue());
+        // set totale ordine (applicando l'eventuale sconto)
+        ordine.setTotale(this.calcolaTotaleOrdine(request.getSpesaMangime(), request.getSpesaScatole(),
+                ordine.getSconto(), totaleOrdine));
         // con questo save, aggiorno la quantità dei lotti, creo ordine e i suoi dettagli
         this.ordineRepository.save(ordine);
 
@@ -183,6 +180,23 @@ public class OrdineService {
             // calcolo totale ordine
             totaleOrdine.add(detDto.getVenditaType().equals(VenditaType.AL_KG) ? detDto.getPeso() * detDto.getPrezzoUnitario() : detDto.getQuantita() * detDto.getPrezzoUnitario());
         }
+    }
+
+    private Double calcolaTotaleOrdine(BigDecimal spesaMangime, BigDecimal spesaScatole, BigDecimal sconto,
+                                       DoubleAdder totaleOrdine) {
+        double totale = totaleOrdine.doubleValue();
+        if (spesaMangime != null)
+            totale += spesaMangime.doubleValue();
+        if (spesaScatole != null)
+            totale += spesaScatole.doubleValue();
+        if (sconto != null) {
+            if (sconto.doubleValue() > totale) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Dati ordine non validi: lo sconto non può superare il totale dell'ordine");
+            }
+            totale -= sconto.doubleValue();
+        }
+        return totale;
     }
 
     private void updateQuantitaLotto(DettaglioOrdineRequest detDto, Lotto lotto) {

@@ -4,6 +4,7 @@ import com.agricolacertini.application.model.domain.StatoOrdine;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -27,6 +28,8 @@ public class OrdineUpdateRequest {
     private String noteMangime;
     private BigDecimal spesaScatole;
     private BigDecimal spesaMangime;
+    @PositiveOrZero
+    private BigDecimal sconto;
     @NotEmpty
     @Valid
     private List<DettaglioOrdineRequest> dettagli;
